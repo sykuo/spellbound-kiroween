@@ -1,0 +1,6 @@
+node_modules
+dist
+*.local
+# third-party audio imported for local evaluation only (licences not verified for redistribution)
+assets/imports/
+public/local-audio/

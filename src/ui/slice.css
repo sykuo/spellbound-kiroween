@@ -1,0 +1,793 @@
+/* ?slice — temporary proof of concept: the living grimoire. One screen at 1440×900 and 1280×720; stacks below 900 px. */
+.sl { --ember: #ff965c; --silver: #a8e6e4; --violet: #8c78e6; --white-gold: #fff4d6; }
+.sl button { background: none; border: none; color: inherit; font: inherit; padding: 0; cursor: pointer; }
+.sl button:disabled { cursor: default; opacity: 0.45; }
+.sl button:focus-visible { outline: 1px solid var(--gold); outline-offset: 3px; }
+.sl-loading { position: absolute; bottom: 8vh; left: 0; right: 0; text-align: center; color: var(--muted); font-size: 13px; z-index: 4; }
+.sl-error { position: absolute; bottom: 4vh; left: 5vw; right: 5vw; text-align: center; color: #f2c0a8; font-size: 15px; z-index: 4; }
+.sl-error p { margin: 0 0 6px; }
+.sl-error details { font-size: 11px; color: var(--muted); }
+.sl-error code { white-space: pre-wrap; }
+/* "✓ Melody saved": a brief confirmation in the header */
+.sl-saved { min-width: 150px; text-align: right; font-size: 14px; color: var(--white-gold); opacity: 0; transition: opacity 0.3s; }
+.sl-saved.on { opacity: 1; }
+.sl-made { margin: 0; font: 18px/1.45 'Cormorant Garamond', Georgia, serif; color: var(--ink); }
+
+/* One centred Instrument: canvas, keys, controls, layers, hint. The canvas side --sl-s is sized so the whole group fits the viewport. */
+.sl-world {
+  --sl-s: clamp(200px, calc(100vh - 330px), 640px);
+  --sl-key-h: clamp(34px, 6vh, 56px);
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; gap: 0; padding: 8px 22px 8px;
+  overflow: hidden;
+  animation: sl-in 1.2s ease 0.4s both;
+}
+.sl-instrument {
+  flex: 1; min-height: 0; width: min(100%, max(var(--sl-s), 720px)); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+}
+.sl-canvas { width: var(--sl-s); height: var(--sl-s); flex: none; display: flex; }
+.sl-controls {
+  width: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 14px;
+  padding-top: 6px; border-top: 1px solid rgba(222, 186, 104, 0.14);
+}
+.sl-controls > h2 { display: none; }
+.sl-controls .sl-act { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 12px; padding: 0; border: none; background: none; }
+.sl-controls .sl-act .sl-note { max-width: 24ch; font-size: 11px; line-height: 1.3; }
+.sl-controls .sl-gauge { width: 10px; height: 28px; }
+.sl-controls .sl-meter { width: 80px; }
+.sl-controls .sl-ending { flex-direction: row; align-items: center; margin: 0; gap: 8px; }
+.sl-controls .sl-afterglow { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 14px; }
+.sl-controls .sl-afterglow h2 { display: none; }
+.sl-controls .sl-made { font-size: 15px; max-width: 46ch; }
+/* Replay: the user's creation is the centrepiece; the controls are just two actions */
+.sl-replaying .sl-controls .sl-made { font-size: 17px; }
+.sl-replaying .sl-controls .sl-afterglow { flex-direction: column; gap: 8px; text-align: center; }
+.sl-replaying .sl-controls .sl-afterglow .sl-btn { align-self: center; }
+/* credits: below the Instrument, bottom-right, small and quiet (no larger than the smallest body text, 11px) */
+.sl-credits { flex: none; align-self: flex-end; margin: 4px 0 0; font-size: 11px; line-height: 1.3; color: var(--muted); opacity: 0.8; text-align: right; }
+/* the completed layers: a small quiet row */
+.sl-layers { display: flex; gap: 14px; justify-content: center; }
+/* Layer_Indicators: small, quiet, never the highlighted next step */
+.sl .sl-chip { display: inline-flex; align-items: center; gap: 5px; padding: 1px 9px; border-radius: 999px; border: 1px solid rgba(222, 186, 104, 0.18); font-size: 11px; color: var(--muted); background: none; opacity: 0.8; transition: opacity 0.2s, border-color 0.2s; }
+.sl .sl-chip .sl-swatch { margin-top: 0; width: 6px; height: 6px; background: currentColor; }
+.sl .sl-chip.gold .sl-swatch { color: var(--gold); }
+.sl .sl-chip.ember .sl-swatch { color: var(--ember); }
+.sl .sl-chip.silver .sl-swatch { color: var(--silver); }
+.sl .sl-chip:hover:not(:disabled), .sl .sl-chip.open { opacity: 1; border-color: rgba(236, 230, 218, 0.4); color: var(--ink); }
+.sl .sl-chip:disabled { opacity: 0.4; cursor: default; }
+.sl-layers .sl-layer { padding: 0; border: none; background: none; gap: 5px; align-items: center; }
+.sl-layers .sl-layer-title { font-size: 11px; color: var(--muted); }
+.sl-layers .sl-layer-text { display: none; }
+.sl-layers .sl-swatch { margin-top: 0; width: 7px; height: 7px; }
+@keyframes sl-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.sl-head { align-self: stretch; flex: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-bottom: 2px; }
+.sl-brand { font-size: 15px; letter-spacing: 0.4em; text-transform: uppercase; color: var(--gold); opacity: 0.8; }
+.sl-poc { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); border: 1px dashed rgba(143, 137, 127, 0.5); border-radius: 999px; padding: 3px 10px; }
+/* the journey: Create, Build, Cast, Replay */
+.sl-progress { flex: 1 1 auto; min-width: 0; display: flex; justify-content: center; align-items: flex-start; gap: clamp(10px, 2.4vw, 34px); list-style: none; margin: 0; padding: 0; }
+.sl-progress li { position: relative; display: flex; align-items: flex-start; gap: 8px; min-width: 0; margin: 0; padding: 0; color: rgba(143, 137, 127, 0.55); transition: color 0.4s, opacity 0.4s; }
+.sl-progress li.later { opacity: 0.5; }
+.sl-progress li.next { color: rgba(143, 137, 127, 0.85); }
+.sl-progress li.done { color: rgba(222, 186, 104, 0.6); }
+.sl-progress li.now { color: var(--white-gold); }
+.sl-sigil { flex: none; width: 9px; height: 9px; margin-top: 7px; border-radius: 50%; border: 1px solid currentColor; box-sizing: border-box; }
+.sl-progress li.done .sl-sigil { background: currentColor; }
+.sl-progress li.now .sl-sigil { background: var(--gold); border-color: var(--gold); width: 11px; height: 11px; margin-top: 6px; }
+.sl-step-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sl-step-name { font: 500 17px/1.15 'Cormorant Garamond', Georgia, serif; letter-spacing: 0.04em; }
+.sl-progress li.now .sl-step-name { border-bottom: 1px solid rgba(222, 186, 104, 0.55); padding-bottom: 1px; }
+.sl-step-sub { font-size: 11px; line-height: 1.3; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 18ch; }
+.sl-progress li.now .sl-step-sub { color: #d8cfbf; }
+.sl-step-chips { display: flex; flex-wrap: nowrap; gap: 5px; }
+.sl-saved { flex: none; }
+@media (max-width: 1100px) { .sl-step-sub { display: none; } .sl-step-chips { display: none; } }
+
+/* the artifact */
+.lp { flex: 1; width: 100%; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.lp-canvas { display: block; touch-action: none; cursor: ns-resize; }
+
+/* left: your song */
+.sl-layer { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: 10px; border: 1px solid rgba(222, 186, 104, 0.08); opacity: 0.55; transition: opacity 0.5s, border-color 0.5s, background 0.5s; }
+.sl-layer.on { opacity: 1; border-color: rgba(222, 186, 104, 0.22); background: rgba(255, 255, 255, 0.02); }
+.sl-swatch { flex: none; width: 10px; height: 10px; margin-top: 4px; border-radius: 50%; border: 1px solid currentColor; }
+.sl-layer.on .sl-swatch { background: currentColor; }
+.sl-layer.gold { color: var(--gold); }
+.sl-layer.ember { color: var(--ember); }
+.sl-layer.silver { color: var(--silver); }
+.sl-layer.violet { color: var(--violet); }
+.sl-layer.white { color: var(--white-gold); }
+.sl-layer-title { font-size: 14px; color: var(--ink); }
+.sl-layer-text { font-size: 12px; color: var(--muted); line-height: 1.35; }
+.sl-book { margin-left: 6px; font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); border: 1px solid rgba(143, 137, 127, 0.4); border-radius: 999px; padding: 0 5px; }
+
+/* right: now */
+.sl-act { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(222, 186, 104, 0.14); background: rgba(14, 12, 18, 0.6); animation: sl-in 0.6s ease both; }
+.sl-act.cast { border-color: rgba(255, 244, 214, 0.25); }
+.sl-actrow, .sl-inline { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sl-label { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.sl-note { font-size: 12px; color: var(--muted); line-height: 1.4; }
+.sl-note kbd { font-size: 10px; }
+.sl .sl-btn { position: relative; padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(222, 186, 104, 0.4); font-size: 13px; transition: border-color 0.15s, background 0.15s; align-self: flex-start; }
+.sl .sl-btn kbd { margin-left: 8px; }
+.sl .sl-btn:hover:not(:disabled) { border-color: var(--gold); }
+.sl .sl-btn.primary { border-color: var(--gold); background: rgba(222, 186, 104, 0.12); }
+.sl .sl-btn.on { border-color: var(--gold); background: rgba(222, 186, 104, 0.2); }
+.sl .sl-btn.ember { border-color: rgba(255, 150, 92, 0.55); }
+.sl .sl-btn.ember:active { background: rgba(255, 150, 92, 0.2); }
+.sl .sl-btn.silver { border-color: rgba(168, 230, 228, 0.45); }
+.sl .sl-btn.silver.on { background: rgba(168, 230, 228, 0.14); border-color: var(--silver); }
+.sl .sl-btn.rise { border-color: rgba(255, 244, 214, 0.55); color: var(--white-gold); }
+.sl .sl-link { font-size: 12px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+.sl .sl-link kbd { margin-left: 4px; }
+.sl-meter { height: 3px; border-radius: 2px; background: rgba(236, 230, 218, 0.1); overflow: hidden; }
+.sl-meter span { display: block; height: 100%; background: var(--white-gold); }
+.sl-gauge { position: relative; width: 14px; height: 70px; border-radius: 7px; border: 1px solid rgba(255, 244, 214, 0.35); overflow: hidden; align-self: flex-start; }
+.sl-gauge span { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(0deg, var(--gold), var(--white-gold)); }
+.sl-seg { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; border: 1px solid rgba(222, 186, 104, 0.3); align-self: flex-start; }
+.sl .sl-seg button { padding: 5px 12px; border-radius: 999px; font-size: 12px; color: var(--muted); }
+.sl .sl-seg button.on { background: rgba(222, 186, 104, 0.18); color: var(--ink); }
+.sl-seg kbd { margin: 0 6px 0 4px; }
+.sl-ending { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
+.sl-act.lit { border-color: rgba(255, 150, 92, 0.45); }
+.sl-seg-label { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin: 0 6px 0 8px; }
+
+/* one line of guidance, and the eight keys attached under the canvas */
+.sl-hint { flex: none; min-height: 18px; margin: 0; color: #d8cfbf; font-size: 14px; text-align: center; }
+.sl-keys { width: var(--sl-s); display: flex; justify-content: center; align-items: flex-end; gap: 6px; touch-action: none; }
+.sl .sl-key {
+  flex: 1 1 0; min-width: 0; max-width: 72px; border-radius: 9px 9px 14px 14px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px;
+  border: 1px solid rgba(222, 186, 104, 0.35); background: linear-gradient(180deg, rgba(222, 186, 104, 0.03), rgba(222, 186, 104, 0.1));
+  transition: background 0.08s, transform 0.08s;
+}
+.sl .sl-key.held { background: rgba(222, 186, 104, 0.34); transform: translateY(2px); }
+/* Guide_Marks (Create): a small dot on keys that fit the glowing note; the note's current key is ringed */
+.sl .sl-key { position: relative; }
+.sl .sl-key.guide::before { content: ''; position: absolute; top: 8px; left: 50%; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; background: rgba(240, 214, 150, 0.75); }
+.sl .sl-key.guide { border-color: rgba(240, 214, 150, 0.6); }
+.sl .sl-key.current { border-color: rgba(240, 120, 150, 0.95); background: rgba(240, 120, 150, 0.12); }
+.sl .sl-key.current::before { content: ''; position: absolute; top: 6px; left: 50%; width: 11px; height: 11px; margin-left: -5.5px; border-radius: 50%; background: none; border: 2px solid rgb(240, 120, 150); }
+
+/* a pressed key whose note was eased to fit the chord: a cyan underline, so the change is never silent */
+.sl .sl-key.eased { border-color: rgba(127, 227, 232, 0.85); box-shadow: inset 0 -3px 0 rgba(127, 227, 232, 0.8); }
+
+/* Create controls */
+.sl-controls .sl-create { gap: 8px 14px; }
+/* Melody capture: one line, two turns long, with a tick per beat-pair and a stronger one at the halfway point */
+.sl-capture { display: inline-flex; align-items: center; gap: 10px; }
+.sl-capture .sl-label { min-width: 11ch; }
+.sl-capture-line { position: relative; display: block; width: clamp(140px, 16vw, 220px); height: 6px; border-radius: 3px; background: rgba(236, 230, 218, 0.1); overflow: hidden; }
+.sl-capture-fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--gold); }
+.sl-capture-line i { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(20, 17, 12, 0.7); }
+.sl-capture-line i.half { width: 2px; }
+.sl-capture-listening .sl-capture-line { animation: sl-capture-wait 1.6s ease-in-out infinite; }
+.sl-capture-recording .sl-capture-fill { background: rgb(240, 120, 150); }
+.sl-capture-recording .sl-label { color: rgb(240, 160, 180); }
+.sl-capture-looping .sl-capture-fill { background: var(--white-gold); opacity: 0.75; }
+@keyframes sl-capture-wait { 50% { background: rgba(236, 230, 218, 0.22); } }
+@media (prefers-reduced-motion: reduce) { .sl-capture-listening .sl-capture-line { animation: none; } }
+.sl-slots { display: inline-flex; align-items: center; gap: 8px; }
+.sl .sl-step { width: 30px; height: 28px; border-radius: 999px; border: 1px solid rgba(222, 186, 104, 0.4); font-size: 14px; }
+.sl .sl-step:hover:not(:disabled) { border-color: var(--gold); }
+.sl .sl-step:disabled { opacity: 0.4; }
+.sl-slot-dots { display: inline-flex; gap: 8px; }
+.sl-slot-dots i { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%; border: 1px solid rgba(222, 186, 104, 0.4); font: normal 600 12px/1 system-ui, sans-serif; color: var(--muted); }
+.sl-slot-dots i.changed { border-color: rgba(200, 178, 255, 0.8); color: rgb(200, 178, 255); }
+.sl-slot-dots i.on { border-color: var(--gold); background: rgba(222, 186, 104, 0.9); color: #14110c; }
+
+/* afterglow, in the right column beside the same artifact */
+.sl-afterglow { display: flex; flex-direction: column; gap: 10px; animation: sl-in 0.9s ease both; }
+.sl-story { list-style: none; margin: 0; padding: 0; }
+.sl-story li { position: relative; padding: 4px 0 4px 18px; font: 16px/1.35 'Cormorant Garamond', Georgia, serif; color: var(--ink); animation: sl-in 0.9s ease both; }
+.sl-story li:nth-child(2) { animation-delay: 0.3s; }
+.sl-story li:nth-child(3) { animation-delay: 0.6s; }
+.sl-story li:nth-child(4) { animation-delay: 0.9s; }
+.sl-story li:nth-child(5) { animation-delay: 1.2s; }
+.sl-story li::before { content: ''; position: absolute; left: 2px; top: 11px; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
+.sl-credit { margin: 0; font-size: 11px; color: var(--muted); line-height: 1.5; }
+.sl-playing { min-height: 16px; }
+
+/* short desktop screens (about 720 px): tighter controls so nothing needs scrolling */
+@media (max-height: 800px) {
+  .sl .sl-btn { padding: 4px 11px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sl-keys.discover .sl-key, .sl-world, .sl-act, .sl-story li { animation: none; }
+}
+
+/* narrow screens: stack and scroll */
+@media (max-width: 900px) {
+  .sl.sl-on { overflow-y: auto; }
+  .sl-world { --sl-s: min(92vw, 520px); position: relative; inset: auto; min-height: 100%; overflow: visible; }
+  .sl-head { flex-wrap: wrap; }
+  .sl-progress { flex-wrap: wrap; justify-content: flex-start; }
+}
+
+/* ───────────── Stage layout: one workstation per stage (Create, Build, Cast, Replay) ─────────────
+   Every stage: the instrument (canvas) and one panel holding the step, the title, one instruction, the stage's own
+   controls and the layers strip. Create and Build are workstations (instrument left, panel right); Cast makes the
+   instrument the focal point with a slim panel; Replay presents the finished piece. Fits 1440×900 and 1280×720. */
+.sl-world { --sl-s: clamp(240px, min(calc(100vh - 150px), 42vw), 560px); }
+.sl-world.sl-at-cast { --sl-s: clamp(280px, min(calc(100vh - 130px), 56vw), 700px); }
+.sl-world.sl-at-replay { --sl-s: clamp(260px, min(calc(100vh - 150px), 46vw), 600px); }
+.sl-stage { flex: 1; min-height: 0; width: min(100%, 1280px); display: flex; align-items: center; justify-content: center; gap: clamp(24px, 4vw, 64px); }
+.sl-stage .sl-canvas { width: var(--sl-s); height: var(--sl-s); flex: none; display: flex; transition: width 0.6s ease, height 0.6s ease; }
+.sl-panel { flex: 0 1 480px; min-width: 300px; display: flex; flex-direction: column; gap: 14px; animation: sl-in 0.5s ease both; }
+.sl-at-cast .sl-panel { flex-basis: 380px; }
+.sl-kicker { margin: 0; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); opacity: 0.85; }
+.sl-title { margin: 0; font: 500 clamp(28px, 3.4vw, 40px)/1.08 'Cormorant Garamond', Georgia, serif; color: var(--white-gold); letter-spacing: 0.01em; }
+.sl-instruction { margin: 0; font-size: 16px; line-height: 1.5; color: #e4dccd; max-width: 46ch; }
+.sl-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.sl .sl-actions .sl-btn { align-self: center; }
+.sl .sl-btn { font-size: 14px; padding: 9px 18px; }
+.sl .sl-btn.primary { background: rgba(222, 186, 104, 0.2); color: var(--white-gold); font-weight: 500; }
+.sl .sl-link { font-size: 13px; }
+.sl-done { margin: 0; font-size: 15px; color: var(--white-gold); }
+
+/* the layers so far: one quiet strip on every stage */
+.sl-strip { list-style: none; margin: 4px 0 0; padding: 12px 0 0; display: flex; flex-wrap: wrap; gap: 8px 18px; border-top: 1px solid rgba(222, 186, 104, 0.14); }
+.sl-strip li { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--muted); opacity: 0.6; }
+.sl-strip li.on { color: var(--ink); opacity: 1; }
+.sl-strip em { font-style: normal; color: var(--muted); font-size: 12px; }
+.sl-dot { width: 8px; height: 8px; border-radius: 50%; border: 1px solid currentColor; box-sizing: border-box; flex: none; }
+.sl-strip li.gold .sl-dot, .sl-summary li.gold .sl-dot { color: var(--gold); }
+.sl-strip li.cyan .sl-dot, .sl-summary li.cyan .sl-dot { color: rgb(127, 227, 232); }
+.sl-strip li.ember .sl-dot, .sl-summary li.ember .sl-dot { color: var(--ember); }
+.sl-summary li.ivory .sl-dot { color: var(--white-gold); }
+.sl-strip li.teal .sl-dot, .sl-summary li.teal .sl-dot { color: rgb(96, 196, 160); }
+.sl-strip li.on .sl-dot, .sl-summary .sl-dot { background: currentColor; }
+
+/* Create: the keyboard belongs to the panel, large and obvious */
+.sl-panel .sl-capture { display: flex; align-items: center; gap: 12px; }
+.sl-panel .sl-capture-line { flex: 1; width: auto; height: 8px; border-radius: 4px; }
+.sl-panel .sl-keys { width: 100%; gap: 6px; }
+.sl-panel .sl-key { height: clamp(56px, 9vh, 76px); max-width: none; font-size: 15px; }
+/* the play-along keys are small, a quiet invitation */
+.sl-panel .sl-keys-along { margin-top: 6px; }
+.sl-panel .sl-keys-along .sl-key { height: 38px; font-size: 12px; }
+.sl-along-note { margin: 10px 0 0; }
+
+/* Build: one large tap pad */
+.sl-tapzone { display: flex; align-items: center; gap: 22px; }
+.sl .sl-pad {
+  flex: none; width: clamp(120px, 15vh, 150px); height: clamp(120px, 15vh, 150px); border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  border: 2px solid rgba(255, 150, 92, 0.65); background: radial-gradient(circle, rgba(255, 150, 92, 0.16), rgba(255, 150, 92, 0.03) 70%); color: var(--white-gold);
+  transition: transform 0.06s, background 0.12s, border-color 0.2s; touch-action: none;
+}
+.sl .sl-pad:active:not(:disabled) { transform: scale(0.96); background: radial-gradient(circle, rgba(255, 150, 92, 0.36), rgba(255, 150, 92, 0.06) 70%); }
+.sl .sl-pad.live { border-color: var(--ember); }
+.sl-pad-word { font: 500 26px/1 'Cormorant Garamond', Georgia, serif; }
+.sl-pad-hint { font-size: 11px; color: var(--muted); }
+.sl-tapinfo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.sl-tapinfo .sl-meter { height: 6px; border-radius: 3px; }
+.sl-tapinfo .sl-meter span { background: var(--ember); transition: width 0.1s linear; }
+.sl-tapinfo .sl-note { font-size: 13px; }
+
+/* Cast: the instrument is the focus; four moments, one held button */
+.sl-at-cast .sl-instruction { font-size: 17px; }
+.sl-phases { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; }
+.sl-phases li { flex: 1; padding: 7px 0 6px; text-align: center; font-size: 13px; color: var(--muted); border-bottom: 2px solid rgba(222, 186, 104, 0.15); transition: color 0.4s, border-color 0.4s; }
+.sl-phases li span { font-size: 10px; opacity: 0.7; margin-right: 2px; }
+.sl-phases li.done { color: rgba(222, 186, 104, 0.75); border-color: rgba(222, 186, 104, 0.45); }
+.sl-phases li.now { color: var(--white-gold); border-color: var(--white-gold); }
+.sl .sl-big { padding: 14px 28px; font-size: 17px; }
+.sl .sl-hold { position: relative; overflow: hidden; min-width: 220px; touch-action: none; user-select: none; }
+.sl-hold-fill { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--charge, 0) * 100%); background: rgba(255, 244, 214, 0.22); pointer-events: none; }
+.sl-hold-word, .sl-hold kbd { position: relative; }
+.sl-ending { gap: 8px; margin: 0; }
+.sl-ending-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sl .sl-ending-card { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 10px 14px; border-radius: 10px; border: 1px solid rgba(222, 186, 104, 0.3); text-align: left; transition: border-color 0.2s, background 0.2s; }
+.sl .sl-ending-card strong { font: 500 19px/1.1 'Cormorant Garamond', Georgia, serif; color: var(--ink); }
+.sl .sl-ending-card em { font: normal 11px/1 system-ui, sans-serif; color: var(--muted); }
+.sl .sl-ending-card span { font-size: 12px; color: var(--muted); line-height: 1.35; }
+.sl .sl-ending-card.on { border-color: var(--gold); background: rgba(222, 186, 104, 0.14); }
+.sl .sl-ending-card.on strong { color: var(--white-gold); }
+/* Build: how the bass moves, three small cards in the bass's teal */
+.sl-bass { display: flex; flex-direction: column; gap: 8px; }
+.sl-bass .sl-label em { font-style: normal; color: rgb(96, 196, 160); }
+.sl-bass-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.sl .sl-bass-card { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 8px 12px; border-radius: 10px; border: 1px solid rgba(96, 196, 160, 0.3); text-align: left; transition: border-color 0.2s, background 0.2s; }
+.sl .sl-bass-card strong { font: 500 17px/1.1 'Cormorant Garamond', Georgia, serif; color: var(--ink); }
+.sl .sl-bass-card span { font-size: 12px; color: var(--muted); line-height: 1.35; }
+.sl .sl-bass-card.on { border-color: rgb(96, 196, 160); background: rgba(96, 196, 160, 0.14); }
+
+/* Replay: the finished piece */
+.sl-at-replay .sl-title { font-size: clamp(32px, 3.8vw, 46px); }
+.sl-at-replay .sl-afterglow { gap: 14px; }
+.sl-at-replay .sl-made { font-size: 18px; max-width: 40ch; }
+.sl-summary { list-style: none; margin: 0; padding: 14px 0; display: grid; gap: 9px; border-top: 1px solid rgba(222, 186, 104, 0.2); border-bottom: 1px solid rgba(222, 186, 104, 0.2); }
+.sl-summary li { display: grid; grid-template-columns: 14px 110px 1fr; align-items: center; gap: 10px; font-size: 14px; }
+.sl-summary-k { color: var(--muted); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
+.sl-summary-v { color: var(--ink); font: 17px/1.2 'Cormorant Garamond', Georgia, serif; }
+
+/* the entry: a clean, deliberate start (the gesture that unlocks audio) */
+.sl-entry { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; padding: 24px; z-index: 3; animation: sl-in 0.8s ease both; }
+.sl-entry h1 { margin: 0; font: 500 clamp(44px, 6vw, 76px)/1 'Cormorant Garamond', Georgia, serif; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); }
+.sl-entry-line { margin: 0; max-width: 46ch; font-size: 17px; line-height: 1.5; color: #e4dccd; }
+.sl-entry .sl-btn { align-self: center; }
+.sl-entry .sl-error { position: static; }
+
+/* the circle's light can never show the canvas's square edge: a soft circular mask on the surface itself */
+.lp-canvas { -webkit-mask-image: radial-gradient(circle closest-side, #000 96%, transparent 100%); mask-image: radial-gradient(circle closest-side, #000 96%, transparent 100%); }
+
+@media (max-height: 800px) {
+  .sl-panel { gap: 10px; }
+  .sl-instruction { font-size: 15px; }
+  .sl .sl-big { padding: 11px 22px; font-size: 16px; }
+  .sl .sl-btn { padding: 7px 15px; }
+}
+@media (prefers-reduced-motion: reduce) { .sl-panel, .sl-entry { animation: none; } .sl-stage .sl-canvas { transition: none; } }
+@media (max-width: 900px) {
+  .sl-stage { flex-direction: column; gap: 18px; }
+  .sl-panel { flex-basis: auto; width: min(100%, 520px); min-width: 0; }
+}
+
+/* the header sat flush with the top edge (labels clipped in the Replay screenshot): give it room */
+.sl-world { padding-top: 16px; }
+.sl-head { min-height: 44px; }
+
+/* ───────────── Grimoire: choose the book that calls to you ───────────── */
+.sl-choose { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px 32px; text-align: center; animation: sl-in 0.7s ease both; }
+.sl-choose .sl-instruction { max-width: 60ch; }
+.sl-choose-brand { position: absolute; top: 22px; left: 32px; }
+/* under each finished step in the stepper: what it made */
+.sl-step-made { display: block; margin-top: 3px; max-width: 16ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font: italic 500 13px/1.2 'Cormorant Garamond', Georgia, serif; color: rgba(240, 214, 150, 0.7); }
+/* back one step: a quiet link above each step's title */
+.sl .sl-back { align-self: flex-start; margin-bottom: -6px; padding: 2px 0; border: none; background: none; font-size: 13px; letter-spacing: 0.04em; color: var(--muted); cursor: pointer; transition: color 0.2s; }
+.sl .sl-back:hover, .sl .sl-back:focus-visible { color: var(--white-gold); }
+@media (max-width: 900px) { .sl-choose-brand { position: static; margin-bottom: 8px; } }
+.sl-books { display: grid; grid-template-columns: repeat(3, minmax(0, 300px)); gap: clamp(16px, 2.4vw, 32px); margin: 10px 0 4px; }
+/* each grimoire is a bound tome: a tooled cover in its colour, a ribbed spine, page edges, a clasp, a gilt frame */
+/* the card is the book: the spine on the left, the first page underneath, and the cover hinged on the spine */
+.sl .sl-book-card {
+  position: relative; display: block; padding: 0 0 0 20px; border: none; background: none; text-align: center; color: var(--ink);
+  --book: 222, 186, 104;
+  perspective: 1400px; perspective-origin: 0% 50%;
+  transition: transform 0.35s ease, opacity 0.5s ease, filter 0.5s ease;
+}
+.sl .sl-book-card:disabled { opacity: 1; cursor: default; }
+.sl .sl-book-card.moonlit { --book: 168, 190, 236; }
+.sl .sl-book-card.haunted { --book: 176, 128, 214; }
+.sl .sl-book-card.radiant { --book: 240, 200, 120; }
+.sl .sl-book-card:hover:not(:disabled), .sl .sl-book-card:focus-visible, .sl .sl-book-card.whisper { transform: translateY(-8px); }
+.sl-book-cover { position: relative; display: block; transform-style: preserve-3d; transform-origin: 0% 50%; transform: rotateY(0deg);
+  transition: transform 0.5s cubic-bezier(0.3, 0.7, 0.3, 1); }
+/* resting on a book lifts its cover a little, as if about to open */
+.sl .sl-book-card:hover:not(:disabled) .sl-book-cover, .sl .sl-book-card.whisper .sl-book-cover { transform: rotateY(-12deg); }
+.sl-book-face {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 38px 30px 22px 22px; min-height: clamp(280px, 44vh, 380px);
+  border-radius: 2px 12px 12px 2px; border: 1px solid rgba(var(--book), 0.32); backface-visibility: hidden;
+  background:
+    radial-gradient(85% 55% at 55% 28%, rgba(var(--book), 0.16), transparent 72%),
+    repeating-radial-gradient(circle at 37% 21%, rgba(255, 255, 255, 0.014) 0 1px, transparent 1px 3px),
+    linear-gradient(165deg, rgba(var(--book), 0.07), transparent 45%),
+    linear-gradient(165deg, #1c1724, #0c0a11 72%);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(0, 0, 0, 0.5), inset 0 0 46px rgba(0, 0, 0, 0.6);
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+.sl .sl-book-card:hover:not(:disabled) .sl-book-face, .sl .sl-book-card.whisper .sl-book-face {
+  border-color: rgba(var(--book), 0.7); box-shadow: 0 26px 50px rgba(0, 0, 0, 0.6), 0 0 34px rgba(var(--book), 0.16), inset 0 0 0 1px rgba(0, 0, 0, 0.5), inset 0 0 46px rgba(0, 0, 0, 0.55);
+}
+/* the inside of the cover: a marbled endpaper in the book's colour */
+.sl-book-back { position: absolute; inset: 0; border-radius: 12px 2px 2px 12px; transform: rotateY(180deg); backface-visibility: hidden;
+  border: 1px solid rgba(var(--book), 0.3);
+  background:
+    radial-gradient(60% 40% at 30% 30%, rgba(var(--book), 0.2), transparent 70%),
+    radial-gradient(50% 50% at 75% 70%, rgba(var(--book), 0.14), transparent 70%),
+    repeating-linear-gradient(120deg, rgba(var(--book), 0.05) 0 2px, transparent 2px 9px),
+    #15111b; }
+/* the first page: dark vellum with faint ruled lines and the book's emblem, lit as the cover opens */
+.sl-book-inside { position: absolute; top: 4px; bottom: 4px; left: 20px; right: 2px; border-radius: 2px 10px 10px 2px; overflow: hidden; pointer-events: none;
+  display: flex; align-items: center; justify-content: center;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 22px, rgba(var(--book), 0.07) 22px 23px),
+    radial-gradient(70% 55% at 50% 45%, rgba(var(--book), 0.12), transparent 75%),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.45), transparent 14%),
+    #17131c;
+  box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.7); }
+.sl-book-inside::after { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity 0.6s ease 0.45s;
+  background: radial-gradient(55% 45% at 50% 45%, rgba(255, 244, 214, 0.55), rgba(var(--book), 0.25) 45%, transparent 75%); }
+.sl-book-inside-emblem { width: 96px; height: 96px; color: rgb(var(--book)); opacity: 0.35; transition: opacity 0.6s ease 0.4s, transform 0.9s ease 0.4s; }
+/* opening: the cover swings fully open on its spine; the page glows; the other books step back */
+.sl .sl-book-card.opening { z-index: 2; transform: translateY(-8px) scale(1.04); transition-duration: 0.6s; }
+.sl .sl-book-card.opening .sl-book-cover { transform: rotateY(-160deg); transition: transform 1.05s cubic-bezier(0.45, 0.05, 0.25, 1); }
+.sl .sl-book-card.opening .sl-book-inside::after { opacity: 1; }
+.sl .sl-book-card.opening .sl-book-inside-emblem { opacity: 1; transform: scale(1.25); filter: drop-shadow(0 0 12px rgba(var(--book), 0.9)); }
+.sl-choose.sl-opening .sl-book-card:not(.opening) { opacity: 0; transform: translateY(16px) scale(0.96); filter: blur(1px); }
+.sl-choose.sl-opening > :not(.sl-books) { opacity: 0; transition: opacity 0.5s ease; }
+/* the last moment: the lit page fills the view as Create appears */
+.sl-choose.sl-opening { animation: sl-open-out 1.5s ease forwards; }
+@keyframes sl-open-out { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+.sl-book-spine { position: absolute; left: 0; top: 0; bottom: 0; width: 20px; border-radius: 4px 0 0 4px; pointer-events: none; z-index: 1;
+  border-right: 1px solid rgba(var(--book), 0.32);
+  background:
+    repeating-linear-gradient(180deg, transparent 0 34px, rgba(var(--book), 0.5) 34px 36px, rgba(0, 0, 0, 0.5) 36px 38px, transparent 38px 46px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.6), rgba(var(--book), 0.16) 50%, rgba(0, 0, 0, 0.5)); }
+.sl-book-pages { position: absolute; right: -6px; top: 9px; bottom: 9px; width: 6px; border-radius: 0 3px 3px 0; pointer-events: none; opacity: 0.5;
+  background: repeating-linear-gradient(180deg, #e4dac2 0 1px, #9c907a 1px 2px); }
+.sl-book-clasp { position: absolute; right: -10px; top: 50%; width: 20px; height: 36px; margin-top: -18px; border-radius: 4px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(var(--book), 0.85), rgba(var(--book), 0.4)); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+.sl-book-clasp::after { content: ''; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: #0d0b12; box-shadow: 0 0 0 1px rgba(var(--book), 0.9); }
+.sl-book-frame { position: absolute; inset: 12px 16px 12px 12px; border: 1px solid rgba(var(--book), 0.34); outline: 1px solid rgba(var(--book), 0.14); outline-offset: 4px; border-radius: 3px; pointer-events: none; transition: border-color 0.3s; }
+.sl-book-frame i { position: absolute; width: 16px; height: 16px; border: 0 solid rgba(var(--book), 0.85); }
+.sl-book-frame i:nth-child(1) { top: -5px; left: -5px; border-top-width: 2px; border-left-width: 2px; }
+.sl-book-frame i:nth-child(2) { top: -5px; right: -5px; border-top-width: 2px; border-right-width: 2px; }
+.sl-book-frame i:nth-child(3) { bottom: -5px; left: -5px; border-bottom-width: 2px; border-left-width: 2px; }
+.sl-book-frame i:nth-child(4) { bottom: -5px; right: -5px; border-bottom-width: 2px; border-right-width: 2px; }
+.sl .sl-book-card:hover:not(:disabled) .sl-book-frame, .sl .sl-book-card.whisper .sl-book-frame { border-color: rgba(var(--book), 0.6); }
+/* the emblem */
+.sl-book-seal { position: relative; width: 88px; height: 88px; color: rgb(var(--book)); filter: drop-shadow(0 0 6px rgba(var(--book), 0.35)); transition: filter 0.3s; }
+.sl .sl-book-card:hover .sl-book-seal { filter: drop-shadow(0 0 10px rgba(var(--book), 0.6)); }
+.sl-book-card.whisper .sl-book-seal { animation: sl-whisper 1.9s ease-in-out infinite; }
+@keyframes sl-whisper { 50% { filter: drop-shadow(0 0 16px rgba(var(--book), 0.85)); } }
+.sl-book-emblem { width: 100%; height: 100%; overflow: visible; }
+.sl-book-emblem .frame { fill: none; stroke: currentColor; stroke-width: 0.9; opacity: 0.7; }
+.sl-book-emblem .frame.thin { stroke-width: 0.6; opacity: 0.4; stroke-dasharray: 1.4 2.4; }
+.sl-book-emblem .fill { fill: currentColor; opacity: 0.88; }
+.sl-book-emblem .line { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; opacity: 0.8; }
+.sl-book-emblem .line.thin { stroke-width: 0.8; opacity: 0.45; }
+.sl-book-emblem .spark { fill: #fff8e8; opacity: 0.9; }
+.sl-book-emblem .crack { fill: none; stroke: #0d0b12; stroke-width: 1.1; stroke-linecap: round; }
+.sl-book-emblem .tear { fill: currentColor; opacity: 0.55; }
+.sl-book-emblem .ray { stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; opacity: 0.75; }
+.sl-book-mood { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: rgb(var(--book)); }
+.sl-book-name { font: 500 clamp(22px, 2.2vw, 28px)/1.1 'Cormorant Garamond', Georgia, serif; color: var(--white-gold); }
+.sl-book-line { font-size: 14px; line-height: 1.45; color: #d8cfbf; }
+.sl-book-foot { margin-top: auto; font-size: 12px; color: var(--muted); }
+.sl-book-foot kbd { margin-left: 6px; }
+
+/* ───────────── Enchant: three spells on your melody ───────────── */
+.sl-spells { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.sl .sl-spell { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(222, 186, 104, 0.3); text-align: left; transition: border-color 0.2s, background 0.2s; --spell: 222, 186, 104; }
+.sl .sl-spell.veil { --spell: 140, 120, 230; }
+.sl .sl-spell.echo { --spell: 127, 227, 232; }
+.sl .sl-spell.shimmer { --spell: 255, 236, 190; }
+.sl .sl-spell:hover:not(:disabled) { border-color: rgba(var(--spell), 0.7); }
+.sl .sl-spell.on { border-color: rgb(var(--spell)); background: rgba(var(--spell), 0.14); }
+.sl-spell-head { display: flex; width: 100%; justify-content: space-between; align-items: baseline; }
+.sl-spell-head strong { font: 500 22px/1 'Cormorant Garamond', Georgia, serif; color: var(--white-gold); }
+.sl-spell-line { font-size: 12px; line-height: 1.4; color: var(--muted); }
+.sl-spell-state { margin-top: auto; font-size: 12px; color: rgb(var(--spell)); }
+.sl-strip li.violet .sl-dot, .sl-summary li.violet .sl-dot { color: rgb(140, 120, 230); }
+
+@media (max-height: 800px) { .sl-book-face { padding-top: 28px; min-height: 250px; } .sl-book-seal { width: 64px; height: 64px; } }
+@media (prefers-reduced-motion: reduce) {
+  .sl-choose { animation: none; } .sl-book-card.whisper .sl-book-seal { animation: none; }
+  .sl .sl-book-card, .sl-book-cover { transition: none; }
+  .sl .sl-book-card:hover, .sl .sl-book-card:focus-visible, .sl .sl-book-card.whisper, .sl .sl-book-card.opening { transform: none; }
+  .sl .sl-book-card .sl-book-cover, .sl .sl-book-card.opening .sl-book-cover { transform: none; }
+  .sl-choose.sl-opening { animation: sl-open-out 0.25s ease forwards; }
+}
+@media (max-width: 900px) { .sl-books { grid-template-columns: 1fr; } .sl-spells { grid-template-columns: 1fr; } .sl-choose { position: relative; min-height: 100%; } }
+
+/* ───────────── Interface motifs: the four-point star, the diamond stepper ───────────── */
+.sl-star { display: inline-block; width: 14px; height: 14px; background: var(--white-gold);
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  filter: drop-shadow(0 0 4px rgba(255, 244, 214, 0.7)); }
+.sl-star.big { width: 44px; height: 44px; }
+/* the layer and summary markers become small stars: lit when the layer exists, a faint ghost otherwise */
+.sl .sl-dot { width: 11px; height: 11px; border: none; border-radius: 0; background: currentColor; opacity: 0.3;
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); }
+.sl-strip li.on .sl-dot, .sl-summary .sl-dot { opacity: 1; filter: drop-shadow(0 0 3px currentColor); }
+
+.sl-stepper { gap: 0 !important; align-items: flex-start; max-width: 760px; }
+.sl-stepper li { flex: 1 1 0; flex-direction: column; align-items: flex-start; gap: 8px; color: rgba(236, 230, 218, 0.45); opacity: 1 !important; }
+.sl-stepper li::after { content: ''; position: absolute; top: 6px; left: 18px; right: 0; height: 1px; background: rgba(236, 230, 218, 0.14); }
+.sl-stepper li:last-child::after { display: none; }
+.sl-stepper li.done::after { background: rgba(222, 186, 104, 0.7); }
+.sl-diamond { position: relative; z-index: 1; width: 11px; height: 11px; margin: 1px 0 0 1px; transform: rotate(45deg); border: 1.5px solid rgba(236, 230, 218, 0.45); box-sizing: border-box; background: #0b0a0d; }
+.sl-stepper li.done .sl-diamond { background: var(--gold); border-color: var(--gold); }
+.sl-stepper li.now .sl-diamond { border-color: var(--white-gold); width: 13px; height: 13px; margin: 0; }
+.sl-stepper li.now .sl-diamond::after { content: ''; position: absolute; inset: 2.5px; background: var(--white-gold); }
+.sl-step-label { font-size: 13px; letter-spacing: 0.02em; white-space: nowrap; padding-bottom: 6px; }
+.sl-step-no { font-variant-numeric: tabular-nums; margin-right: 4px; opacity: 0.85; }
+.sl-stepper li.done { color: rgba(236, 230, 218, 0.7); }
+.sl-stepper li.now { color: var(--white-gold); }
+.sl-stepper li.now .sl-step-label { border-bottom: 1px solid var(--gold); }
+
+/* ───────────── Build: the rhythm grid ───────────── */
+.sl-grid { display: grid; grid-template-columns: repeat(16, 1fr); gap: 4px; }
+.sl-grid i { height: 22px; border-radius: 3px; background: rgba(236, 230, 218, 0.06); border: 1px solid rgba(236, 230, 218, 0.08); transition: background 0.08s; }
+.sl-grid i.beat { border-color: rgba(222, 186, 104, 0.3); }
+.sl-grid i.hit { background: var(--ember); border-color: var(--ember); box-shadow: 0 0 8px rgba(255, 150, 92, 0.6); }
+.sl-grid i.now { outline: 1px solid var(--white-gold); outline-offset: 1px; }
+.sl .sl-pad { width: clamp(130px, 17vh, 170px); height: clamp(130px, 17vh, 170px); }
+
+/* ───────────── Cast: one orb ───────────── */
+.sl-castzone { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 6px 0; }
+.sl .sl-orb { position: relative; width: clamp(150px, 22vh, 190px); height: clamp(150px, 22vh, 190px); border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  border: 1px solid rgba(255, 244, 214, 0.5); background: radial-gradient(circle, rgba(255, 244, 214, 0.14), rgba(222, 186, 104, 0.04) 68%, transparent 70%);
+  touch-action: none; user-select: none; transition: transform 0.15s; }
+.sl .sl-orb:active { transform: scale(0.97); }
+.sl-orb-ring { position: absolute; inset: -6px; border-radius: 50%;
+  background: conic-gradient(var(--white-gold) calc(var(--charge, 0) * 360deg), rgba(255, 244, 214, 0.08) 0); 
+  -webkit-mask: radial-gradient(circle, transparent 64%, #000 65%); mask: radial-gradient(circle, transparent 64%, #000 65%); }
+.sl-orb-word { font: 500 20px/1 'Cormorant Garamond', Georgia, serif; color: var(--white-gold); }
+.sl .sl-orb:not(.gathering) .sl-star { animation: sl-pulse 2.2s ease-in-out infinite; }
+@keyframes sl-pulse { 50% { transform: scale(1.15); filter: drop-shadow(0 0 10px rgba(255, 244, 214, 0.9)); } }
+
+/* ───────────── Enchant: sigils ───────────── */
+.sl .sl-spell { align-items: center; text-align: center; padding: 16px 12px 12px; }
+.sl-sigil-orb { position: relative; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 1px solid rgba(var(--spell), 0.45); }
+.sl-sigil-orb .sl-star { background: rgb(var(--spell)); opacity: 0.55; width: 22px; height: 22px; filter: none; transition: transform 0.4s, opacity 0.3s; }
+.sl-orbit { position: absolute; inset: 6px; border-radius: 50%; border: 1px dashed rgba(var(--spell), 0.35); }
+.sl .sl-spell.on .sl-sigil-orb { border-color: rgb(var(--spell)); box-shadow: 0 0 18px rgba(var(--spell), 0.45), inset 0 0 12px rgba(var(--spell), 0.25); }
+.sl .sl-spell.on .sl-star { opacity: 1; transform: scale(1.25) rotate(45deg); filter: drop-shadow(0 0 6px rgb(var(--spell))); }
+.sl .sl-spell.on .sl-orbit { animation: sl-spin 6s linear infinite; border-color: rgba(var(--spell), 0.7); }
+@keyframes sl-spin { to { transform: rotate(360deg); } }
+.sl .sl-spell > strong { font: 500 22px/1 'Cormorant Garamond', Georgia, serif; color: var(--white-gold); }
+.sl .sl-spell .sl-spell-state { margin-top: 2px; }
+
+/* ───────────── each grimoire tints the world ───────────── */
+.sl-world.sl-mood-moonlit { background: radial-gradient(70% 60% at 30% 50%, rgba(120, 140, 220, 0.08), transparent 70%); }
+.sl-world.sl-mood-haunted { background: radial-gradient(70% 60% at 30% 50%, rgba(150, 70, 170, 0.1), transparent 70%); }
+.sl-world.sl-mood-radiant { background: radial-gradient(70% 60% at 30% 50%, rgba(240, 190, 100, 0.09), transparent 70%); }
+
+@media (prefers-reduced-motion: reduce) { .sl .sl-orb .sl-star, .sl .sl-spell.on .sl-orbit { animation: none; } }
+
+/* ───────────── Cast ritual: stars on the circle ───────────── */
+.sl-stage .sl-canvas { position: relative; }
+.sl-targets { position: absolute; inset: 0; pointer-events: none; }
+.sl .sl-target { position: absolute; width: 74px; height: 74px; margin: -37px 0 0 -37px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  pointer-events: auto; cursor: pointer; opacity: 0.25; transition: opacity 0.2s; touch-action: none; }
+.sl .sl-target.lit { opacity: 1; }
+.sl .sl-target .sl-star { width: 34px; height: 34px; animation: sl-pulse 1.1s ease-in-out infinite; }
+.sl-target-ring { position: absolute; inset: 6px; border-radius: 50%; border: 2px solid rgba(255, 244, 214, 0.85);
+  transform: scale(calc(2.6 - 1.6 * var(--q, 1))); opacity: calc(0.35 + 0.65 * var(--q, 1)); box-shadow: 0 0 12px rgba(255, 244, 214, 0.35); }
+.sl .sl-target:hover .sl-target-ring { border-color: #fff; }
+.sl-target-burst { position: absolute; width: 74px; height: 74px; margin: -37px 0 0 -37px; border-radius: 50%; border: 2px solid var(--white-gold);
+  animation: sl-burst 0.7s ease-out forwards; pointer-events: none; }
+@keyframes sl-burst { from { transform: scale(0.6); opacity: 1; box-shadow: 0 0 24px rgba(255, 244, 214, 0.9); } to { transform: scale(2.4); opacity: 0; } }
+.sl-caught { display: flex; gap: 14px; justify-content: center; }
+.sl-caught .sl-star { width: 30px; height: 30px; opacity: 0.18; filter: none; transition: opacity 0.3s, transform 0.3s; }
+.sl-caught .sl-star.got { opacity: 1; transform: scale(1.1); filter: drop-shadow(0 0 8px rgba(255, 244, 214, 0.9)); }
+.sl-castdone { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 8px 0; text-align: center; animation: sl-in 0.6s ease both; }
+.sl-castdone-title { margin: 0; font: 500 26px/1.1 'Cormorant Garamond', Georgia, serif; color: var(--white-gold); }
+.sl-home { width: 70%; height: 4px; }
+@media (prefers-reduced-motion: reduce) { .sl .sl-target .sl-star { animation: none; } .sl-target-burst { animation-duration: 0.01s; } }
+
+/* the constellation: drawn star to star over the instrument */
+.sl-targets.drawing { pointer-events: auto; cursor: crosshair; touch-action: none; }
+.sl-constellation { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.sl-constellation line { stroke-linecap: round; }
+.sl-constellation line.drawn { stroke: rgba(246, 222, 160, 0.85); stroke-width: 0.28; }
+/* the dotted way to the next star: its dots drift toward it */
+.sl-constellation line.guide-path { stroke: rgba(255, 244, 214, 0.55); stroke-width: 0.45; stroke-linecap: round; stroke-dasharray: 0.01 1.6; animation: sl-guide-path 1.2s linear infinite; }
+@keyframes sl-guide-path { to { stroke-dashoffset: -1.61; } }
+@media (prefers-reduced-motion: reduce) { .sl-constellation line.guide-path { animation: none; } }
+.sl-constellation line.pen { stroke: rgba(255, 244, 214, 0.55); stroke-width: 0.4; stroke-dasharray: 1.2 1.4; }
+.sl-constellation g.later path { fill: rgba(236, 230, 218, 0.28); }
+.sl-constellation g.next path { fill: var(--white-gold); filter: drop-shadow(0 0 2px rgba(255, 244, 214, 0.95)); animation: sl-twinkle 1.1s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.sl-constellation g.got path { fill: #fff; filter: drop-shadow(0 0 0.8px rgba(255, 244, 214, 0.9)); }
+/* the approach ring: closes onto the star over two beats (duration and delay set inline from the music's clock) */
+.sl-constellation circle.ring { fill: none; stroke: rgba(255, 244, 214, 0.9); stroke-width: 1.6px; transform-box: fill-box; transform-origin: center;
+  animation-name: sl-ring-close; animation-timing-function: linear; animation-fill-mode: both; }
+@keyframes sl-ring-close {
+  from { transform: scale(3.6); opacity: 0; stroke: rgba(150, 200, 255, 0.6); }
+  25% { opacity: 0.85; }
+  92% { stroke: rgba(255, 244, 214, 0.95); }
+  to { transform: scale(1); opacity: 1; stroke: #fff; }
+}
+@keyframes sl-twinkle { 50% { transform: scale(1.2); } }
+.sl .sl-target-key { position: absolute; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; opacity: 0; }
+.sl .sl-target-key:focus-visible { opacity: 1; outline: 1px solid var(--white-gold); }
+.sl-rec { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: rgb(240, 120, 150); margin-right: 4px; vertical-align: 1px; }
+@media (prefers-reduced-motion: reduce) { .sl-constellation g.next path { animation: none; } }
+
+/* star order and the first cue */
+.sl-constellation text { text-anchor: middle; dominant-baseline: middle; font-family: system-ui, sans-serif; }
+.sl-constellation text.order { font-size: 3px; fill: rgba(236, 230, 218, 0.55); }
+.sl-constellation g.next text.order { fill: var(--white-gold); font-size: 3.4px; font-weight: 600; }
+.sl-constellation text.cue { font-size: 3.2px; letter-spacing: 0.12em; text-transform: uppercase; fill: var(--white-gold); animation: sl-cue 1.2s ease-in-out infinite; }
+@keyframes sl-cue { 50% { opacity: 0.35; } }
+
+/* the spell's halo around the circle while it is cast */
+.sl-halo circle { fill: none; transform-origin: 50px 50px; transform-box: view-box; }
+.sl-halo .h1 { stroke: rgba(255, 244, 214, 0.5); stroke-width: 0.35; stroke-dasharray: 0.6 3.4; opacity: calc(0.15 + 0.17 * var(--caught, 0)); animation: sl-turn 40s linear infinite; }
+.sl-halo .h2 { stroke: rgba(222, 186, 104, 0.6); stroke-width: 0.25; stroke-dasharray: 6 2 1 2; opacity: calc(var(--caught, 0) * 0.18 - 0.1); animation: sl-turn 28s linear infinite reverse; }
+.sl-halo .h3 { stroke: rgba(127, 227, 232, 0.5); stroke-width: 0.25; stroke-dasharray: 0.4 1.8; opacity: calc(var(--caught, 0) * 0.2 - 0.4); animation: sl-turn 18s linear infinite; }
+@keyframes sl-turn { to { transform: rotate(360deg); } }
+/* the breath: the rings race and tighten */
+.sl-cast-tension .sl-halo circle { animation-duration: 3s; }
+.sl-cast-tension .sl-halo .h1 { stroke: var(--white-gold); opacity: 0.9; }
+.sl-cast-tension .sl-constellation line.drawn { animation: sl-glow 0.5s ease-in-out infinite; }
+@keyframes sl-glow { 50% { stroke: #fff; stroke-width: 0.9; } }
+/* the release: three shock rings and sixteen rays thrown outward from the heart */
+.sl-shock circle { fill: none; stroke: var(--white-gold); stroke-width: 0.5; transform-origin: 50px 50px; transform-box: view-box; animation: sl-shock 1.6s ease-out both; }
+.sl-shock circle:nth-child(2) { animation-delay: 0.25s; }
+.sl-shock circle:nth-child(3) { animation-delay: 0.5s; }
+@keyframes sl-shock { from { transform: scale(0.4); opacity: 1; } to { transform: scale(4.8); opacity: 0; } }
+.sl-shock line { stroke: rgba(255, 244, 214, 0.75); stroke-width: 0.3; stroke-dasharray: 40; stroke-dashoffset: 40; animation: sl-ray 1.4s ease-out both; }
+@keyframes sl-ray { 40% { stroke-dashoffset: 0; opacity: 1; } to { stroke-dashoffset: -40; opacity: 0; } }
+.sl-cast-release .sl-constellation line.drawn { stroke: #fff; stroke-width: 0.4; }
+.sl-cast-release .sl-halo circle { animation-duration: 8s; opacity: 0.8; }
+/* the afterglow: the finished constellation breathes */
+.sl-cast-afterglow .sl-constellation g.got path, .sl-cast-afterglow .sl-constellation line.drawn { animation: sl-breathe 3.2s ease-in-out infinite; }
+@keyframes sl-breathe { 50% { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) {
+  .sl-halo circle, .sl-shock circle, .sl-shock line, .sl-constellation line.drawn, .sl-constellation g.got path, .sl-constellation text.cue { animation: none !important; }
+  .sl-shock { display: none; }
+}
+
+/* Vesper, the guide: a hooded spirit of light beside each instruction */
+.sl-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.sl-guide { --guide: rgb(222, 206, 160); position: relative; display: flex; align-items: flex-start; gap: 12px; }
+.sl-guide-moonlit { --guide: rgb(176, 204, 240); }
+.sl-guide-haunted { --guide: rgb(178, 160, 214); }
+.sl-guide-radiant { --guide: rgb(244, 208, 120); }
+.sl-guide-spirit { flex: none; width: 52px; height: 66px; animation: sl-guide-float 4.2s ease-in-out infinite; filter: brightness(calc(0.9 + 0.5 * var(--glow))); }
+.sl-guide-spirit svg { width: 100%; height: 100%; overflow: visible; }
+.sl-guide .hollow { fill: rgb(10, 8, 18); }
+.sl-guide .eyes ellipse { fill: var(--guide); transform-box: fill-box; transform-origin: center; animation: sl-guide-blink 5.5s infinite; }
+.sl-guide.speaking .eyes ellipse { fill: rgb(255, 250, 235); }
+.sl-guide .aura { transition: opacity 0.3s; opacity: calc(0.7 + 0.3 * var(--glow)); }
+.sl-guide.speaking .aura { animation: sl-guide-pulse 0.5s ease-in-out infinite alternate; }
+.sl-guide .mote { fill: var(--guide); opacity: 0.7; animation: sl-guide-mote 3.4s ease-in-out infinite; }
+.sl-guide .mote.m2 { animation-delay: -1.7s; }
+.sl-guide-say { flex: 1; min-width: 0; }
+.sl-guide-name { display: block; font: italic 500 14px/1.1 'Cormorant Garamond', Georgia, serif; color: var(--guide); letter-spacing: 0.04em; margin-bottom: 3px; }
+.sl-guide .sl-instruction { margin: 0; }
+.sl-guide-rest { visibility: hidden; }
+.sl .sl-guide-mute { flex: none; width: 30px; height: 30px; padding: 5px; border-radius: 50%; border: 1px solid rgba(222, 186, 104, 0.3); background: transparent; color: var(--muted); }
+.sl .sl-guide-mute:hover { color: var(--ink); border-color: var(--gold); }
+.sl-guide-mute svg { width: 100%; height: 100%; fill: currentColor; }
+.sl-guide-mute svg .w, .sl-guide-mute svg .x { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.sl-guide-mute.off { opacity: 0.6; }
+.sl-choose .sl-guide { max-width: 640px; margin: 0 auto 18px; text-align: left; }
+.sl-guide.still .sl-guide-spirit, .sl-guide.still .eyes ellipse, .sl-guide.still .aura, .sl-guide.still .mote { animation: none; }
+@keyframes sl-guide-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes sl-guide-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+@keyframes sl-guide-pulse { from { opacity: 0.75; } to { opacity: 1; } }
+@keyframes sl-guide-mote { 0%, 100% { transform: translate(0, 0); opacity: 0.3; } 50% { transform: translate(2px, -6px); opacity: 0.85; } }
+@media (prefers-reduced-motion: reduce) { .sl-guide-spirit, .sl-guide .eyes ellipse, .sl-guide .aura, .sl-guide .mote { animation: none; } }
+
+/* Replay: pause, mute and save */
+.sl-replay-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.sl-save { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin: 4px 0 12px; }
+
+/* Replay: the user's spell, shown first */
+.sl-spellcard { --c: rgb(176, 204, 240); display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; margin-bottom: 12px; border: 1px solid color-mix(in srgb, var(--c) 40%, transparent); border-radius: 12px; background: color-mix(in srgb, var(--c) 7%, transparent); }
+.sl-spellcard.haunted { --c: rgb(178, 160, 214); }
+.sl-spellcard.radiant { --c: rgb(244, 208, 120); }
+.sl-spellcard-k { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.sl-spellcard strong { font-size: 30px; line-height: 1.1; color: var(--c); font-weight: 500; }
+.sl-spellcard-spells { font-size: 14px; color: var(--ink); white-space: pre; }
+.sl-finished { pointer-events: none; }
+
+/* the cast's timing calls, rising from the star and fading */
+.sl-judge { position: absolute; transform: translate(-50%, -150%); font: 600 15px/1 system-ui, sans-serif; letter-spacing: 0.12em; pointer-events: none; animation: sl-judge 0.9s ease-out forwards; white-space: nowrap; }
+.sl-judge.perfect { color: rgb(255, 236, 170); font-size: 18px; }
+.sl-judge.great { color: rgb(150, 230, 236); }
+.sl-judge.good { color: rgb(200, 190, 220); font-size: 13px; }
+.sl-judge.miss { color: rgba(220, 120, 130, 0.85); font-size: 12px; }
+@keyframes sl-judge { 0% { opacity: 0; transform: translate(-50%, -100%) scale(0.8); } 15% { opacity: 1; transform: translate(-50%, -160%) scale(1.08); } 100% { opacity: 0; transform: translate(-50%, -260%) scale(1); } }
+/* the catch: a perfect one blooms gold and wide, a great one bright, a good one small */
+.sl-target-burst.perfect { border-color: rgb(255, 230, 150); animation: sl-burst-perfect 0.8s cubic-bezier(0.2, 0.7, 0.3, 1) forwards; }
+.sl-target-burst.great { border-color: rgb(150, 230, 236); }
+.sl-target-burst.good { animation-duration: 0.5s; opacity: 0.6; }
+@keyframes sl-burst-perfect {
+  0% { transform: scale(0.5); opacity: 1; box-shadow: 0 0 34px rgba(255, 230, 150, 1), inset 0 0 18px rgba(255, 230, 150, 0.8); }
+  100% { transform: scale(3.2); opacity: 0; box-shadow: 0 0 10px rgba(255, 230, 150, 0); }
+}
+/* the star itself answers the tap: a quick swell */
+.sl-constellation g.got path { animation: sl-caught-pop 0.35s ease-out; transform-box: fill-box; transform-origin: center; }
+@keyframes sl-caught-pop { 40% { transform: scale(1.6); } }
+
+/* the constellation, refined: each joined line over a soft glow, each lit star in a halo */
+/* the constellation, refined: hairline gold lines on a faint glow, small crisp stars with a tight halo */
+.sl-constellation line.drawn-glow { stroke: rgba(255, 230, 170, 0.1); stroke-width: 1.1; stroke-linecap: round; }
+.sl-constellation line.drawn { stroke-linecap: round; }
+.sl-constellation circle.halo { pointer-events: none; opacity: 0.5; }
+.sl-constellation g.got circle.halo { opacity: calc(0.35 + 0.35 * var(--shine, 1)); }
+
+/* the user's seal: fine lines in their grimoire's colour, drawn in as the stars are caught */
+.sl-sigil { --sig: rgb(176, 204, 240); opacity: calc(0.25 + 0.75 * var(--draw, 1)); transition: opacity 0.6s ease; }
+.sl-sigil.haunted { --sig: rgb(190, 170, 236); }
+.sl-sigil.radiant { --sig: rgb(246, 212, 130); }
+.sl-sigil path, .sl-sigil line, .sl-sigil circle.sring { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.sl-sigil .glyph { stroke: var(--sig); stroke-width: 0.32; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--draw, 1)); transition: stroke-dashoffset 1.1s ease;
+  opacity: calc(0.65 + 0.35 * var(--shine, 1)); }
+.sl-sigil .glyph-glow { stroke: var(--sig); stroke-width: 1.3; opacity: calc(0.06 + 0.08 * var(--shine, 1)); stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--draw, 1)); transition: stroke-dashoffset 1.1s ease; }
+.sl-sigil .echo { stroke: var(--sig); stroke-width: 0.18; stroke-dasharray: 0.5 0.9; opacity: calc(0.35 * var(--draw, 1)); }
+.sl-sigil circle.sring { stroke: var(--sig); stroke-width: 0.2; opacity: 0.4; }
+.sl-sigil circle.sring.thin { stroke-width: 0.12; opacity: 0.28; }
+.sl-sigil .ticks line { stroke: var(--sig); stroke-width: 0.12; opacity: 0.35; }
+.sl-sigil line.mark { stroke: var(--sig); stroke-width: 0.55; opacity: calc(0.35 + 0.6 * var(--draw, 1)); }
+.sl-sigil .core { stroke: var(--sig); stroke-width: 0.22; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--draw, 1)); transition: stroke-dashoffset 1.1s ease; opacity: 0.7; }
+.sl-sigil .node { fill: var(--sig); opacity: calc(0.3 + 0.7 * var(--draw, 1)); }
+.sl-sigil .node.shimmer { fill: rgb(255, 244, 214); filter: drop-shadow(0 0 0.8px rgb(255, 244, 214)); }
+/* once the spell is cast it turns slowly, like a seal set spinning */
+.sl-cast-release .sl-sigil, .sl-cast-afterglow .sl-sigil { transform-box: view-box; transform-origin: 50% 50%; animation: sl-sigil-turn 90s linear infinite; }
+@keyframes sl-sigil-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .sl-cast-release .sl-sigil, .sl-cast-afterglow .sl-sigil { animation: none; } .sl-sigil .glyph, .sl-sigil .glyph-glow { transition: none; } }
+
+/* inscribing the spell */
+/* the spell's name, once inscribed, heads its card */
+.sl-spellcard-name { font: italic 500 34px/1.1 'Cormorant Garamond', Georgia, serif; color: var(--white-gold); text-shadow: 0 0 14px rgba(255, 230, 160, 0.45); }
+/* under the circle while the spell is inscribed: the name being written, then the song's progress */
+.sl-inscription { position: absolute; left: 50%; bottom: 3%; transform: translateX(-50%); width: min(80%, 420px); display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; pointer-events: none; }
+.sl-inscription .sl-ink { width: 100%; }
+.sl-script { position: relative; display: inline-block; padding: 0 4px; font: italic 500 46px/1.15 'Cormorant Garamond', Georgia, serif; color: var(--white-gold); }
+/* the letters appear left to right, as a quill moves along them; each newly written part glows, then settles */
+.sl-script-text { display: inline-block; text-shadow: 0 0 16px rgba(255, 230, 160, 0.7); clip-path: inset(-30% 100% -30% -5%);
+  animation: sl-script var(--write, 4s) cubic-bezier(0.42, 0.08, 0.58, 0.96) forwards, sl-script-settle 1.6s ease-out var(--write, 4s) forwards; }
+@keyframes sl-script { to { clip-path: inset(-30% -5% -30% -5%); } }
+@keyframes sl-script-settle { to { text-shadow: 0 0 8px rgba(255, 230, 160, 0.35); } }
+.sl-nib { position: absolute; top: 55%; left: 0; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: #fff;
+  box-shadow: 0 0 10px 4px rgba(255, 230, 160, 0.9), 0 0 24px 8px rgba(255, 210, 120, 0.35);
+  animation: sl-nib var(--write, 4s) cubic-bezier(0.42, 0.08, 0.58, 0.96) forwards, sl-nib-bob 0.28s ease-in-out infinite alternate; }
+@keyframes sl-nib { 0% { left: 0; opacity: 0; } 6% { opacity: 1; } 94% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
+@keyframes sl-nib-bob { from { margin-top: -9px; } to { margin-top: 2px; } }
+.sl-sign { display: flex; flex-direction: column; gap: 6px; }
+.sl-sign-row { display: flex; gap: 8px; }
+.sl .sl-sign-input { flex: 1; min-width: 0; padding: 8px 12px; border-radius: 10px; border: 1px solid rgba(222, 186, 104, 0.45); background: rgba(10, 8, 18, 0.6);
+  color: var(--ink); font: italic 500 20px/1.2 'Cormorant Garamond', Georgia, serif; }
+.sl .sl-sign-input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 2px rgba(222, 186, 104, 0.2); }
+.sl-inscribing { display: flex; flex-direction: column; gap: 6px; }
+.sl-ink { display: block; height: 6px; border-radius: 3px; background: rgba(222, 186, 104, 0.15); overflow: hidden; }
+.sl-ink span { display: block; height: 100%; background: linear-gradient(90deg, rgba(222, 186, 104, 0.5), var(--white-gold)); box-shadow: 0 0 8px rgba(255, 244, 214, 0.6); transition: width 0.25s linear; }
+@media (prefers-reduced-motion: reduce) {
+  .sl-script-text { animation: none; clip-path: none; }
+  .sl-nib { display: none; }
+  .sl-constellation g.got path { animation: none; }
+}
+/* how brightly the spell shines: set by the timing of the stars */
+.sl-cast-release .sl-constellation, .sl-cast-afterglow .sl-constellation { opacity: calc(0.5 + 0.5 * var(--shine, 1)); }
+.sl-cast-release .sl-halo, .sl-cast-afterglow .sl-halo { opacity: calc(0.3 + 0.7 * var(--shine, 1)); }
+.sl-spellcard-shine { font: italic 500 16px/1.2 'Cormorant Garamond', Georgia, serif; color: var(--c); opacity: calc(0.55 + 0.45 * var(--shine, 1)); }
+@media (prefers-reduced-motion: reduce) { .sl-judge { animation-duration: 1.2s; } }
+
+/* ───────────── Physical instruments: obsidian keys, a leather rhythm strip, a drum ───────────── */
+/* the keys: polished obsidian caps with a gold rim, a glossy top, and depth beneath; pressed, they sink and glow */
+.sl .sl-panel .sl-key {
+  border: 1px solid rgba(222, 186, 104, 0.42); border-radius: 9px 9px 12px 12px; overflow: hidden;
+  background: linear-gradient(180deg, #2b2533 0%, #1a1520 52%, #100d15 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 240, 210, 0.18), inset 0 -7px 0 rgba(0, 0, 0, 0.42), 0 4px 0 #07060a, 0 7px 12px rgba(0, 0, 0, 0.6);
+  transform: translateY(0); transition: transform 0.06s ease, box-shadow 0.06s ease, background 0.12s ease;
+}
+.sl .sl-panel .sl-key::after { content: ''; position: absolute; left: 4px; right: 4px; top: 3px; height: 38%; border-radius: 7px 7px 50% 50%; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 248, 230, 0.1), rgba(255, 248, 230, 0)); }
+.sl .sl-panel .sl-key:hover:not(:disabled) { border-color: rgba(240, 214, 150, 0.7); }
+.sl .sl-panel .sl-key.held {
+  transform: translateY(3px);
+  background: radial-gradient(90% 70% at 50% 70%, rgba(240, 200, 120, 0.4), transparent 75%), linear-gradient(180deg, #2b2533 0%, #1a1520 52%, #100d15 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 240, 210, 0.22), inset 0 -2px 0 rgba(0, 0, 0, 0.4), 0 1px 0 #07060a, 0 2px 5px rgba(0, 0, 0, 0.6), 0 0 16px rgba(240, 200, 120, 0.35);
+}
+/* the letter is engraved into the cap */
+.sl .sl-panel .sl-key kbd { background: none; border: none; box-shadow: none; padding: 0; font: 600 15px/1 'Cormorant Garamond', Georgia, serif; letter-spacing: 0.06em;
+  color: rgba(240, 214, 150, 0.85); text-shadow: 0 1px 0 rgba(0, 0, 0, 0.9), 0 -1px 0 rgba(255, 240, 210, 0.08); }
+.sl .sl-panel .sl-key.held kbd { color: #fff4d6; }
+/* a key that fits the chord now holds a small gem */
+.sl .sl-panel .sl-key.guide::before { top: 9px; width: 9px; height: 9px; margin-left: -4.5px;
+  background: radial-gradient(circle at 35% 30%, #fff8e4, #ecc674 42%, #8a6420 100%); box-shadow: 0 0 6px rgba(240, 200, 120, 0.7), 0 1px 0 rgba(0, 0, 0, 0.6); }
+.sl .sl-panel .sl-key.eased { box-shadow: inset 0 -3px 0 rgba(127, 227, 232, 0.8), 0 1px 0 #07060a, 0 0 12px rgba(127, 227, 232, 0.35); }
+.sl .sl-panel .sl-keys-along .sl-key { box-shadow: inset 0 1px 0 rgba(255, 240, 210, 0.16), inset 0 -4px 0 rgba(0, 0, 0, 0.4), 0 3px 0 #07060a, 0 5px 8px rgba(0, 0, 0, 0.55); }
+.sl .sl-panel .sl-keys-along .sl-key kbd { font-size: 12px; }
+
+/* the rhythm: sixteen brass-rimmed sockets set in a leather strip; a tap sets an ember gem in its socket */
+.sl .sl-grid { gap: 6px; padding: 9px 11px; border-radius: 11px; border: 1px solid rgba(222, 186, 104, 0.26);
+  background: repeating-radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.012) 0 1px, transparent 1px 3px), linear-gradient(180deg, #1c1622, #110e16);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.7), inset 0 -1px 0 rgba(255, 240, 210, 0.05), 0 1px 0 rgba(255, 240, 210, 0.04); }
+.sl .sl-grid i { height: auto; aspect-ratio: 1; border-radius: 50%; border: none; transition: background 0.08s, box-shadow 0.08s;
+  background: radial-gradient(circle at 50% 42%, #08070b 0 44%, #2c2532 46% 58%, #17121b 60%);
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 240, 210, 0.07); }
+.sl .sl-grid i.beat { box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(222, 186, 104, 0.5), 0 1px 0 rgba(255, 240, 210, 0.07); }
+.sl .sl-grid i.hit { background: radial-gradient(circle at 38% 32%, #ffe6cc, #ff9d60 40%, #a9431c 82%);
+  box-shadow: 0 0 10px rgba(255, 150, 92, 0.75), inset 0 -2px 3px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 190, 140, 0.6); }
+.sl .sl-grid i.now { outline: none; box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.85), 0 0 0 2px rgba(255, 244, 214, 0.85), 0 0 8px rgba(255, 244, 214, 0.4); }
+.sl .sl-grid i.hit.now { box-shadow: 0 0 14px rgba(255, 170, 110, 0.95), 0 0 0 2px rgba(255, 244, 214, 0.9); }
+
+/* the drum: a stretched skin in a wooden hoop with a brass rim; struck, it gives and glows ember from the centre */
+.sl .sl-tapzone .sl-pad { border-radius: 50%; border: none; position: relative;
+  background: radial-gradient(circle at 46% 40%, #3b3341 0%, #28212e 44%, #17131b 72%);
+  box-shadow: 0 0 0 5px #2b2017, 0 0 0 7px rgba(222, 186, 104, 0.62), 0 0 0 8px rgba(0, 0, 0, 0.6), 0 12px 22px rgba(0, 0, 0, 0.65),
+    inset 0 0 22px rgba(0, 0, 0, 0.75), inset 0 3px 0 rgba(255, 240, 210, 0.1);
+  transition: transform 0.06s ease, box-shadow 0.12s ease, background 0.12s ease; }
+.sl .sl-tapzone .sl-pad::before { content: ''; position: absolute; inset: 16%; border-radius: 50%; border: 1px solid rgba(222, 186, 104, 0.16); pointer-events: none; }
+.sl .sl-tapzone .sl-pad:active:not(:disabled) { transform: scale(0.97);
+  background: radial-gradient(circle at 50% 50%, rgba(255, 150, 92, 0.42), rgba(255, 150, 92, 0.08) 48%, transparent 70%), radial-gradient(circle at 46% 40%, #3b3341 0%, #28212e 44%, #17131b 72%);
+  box-shadow: 0 0 0 5px #2b2017, 0 0 0 7px rgba(255, 170, 110, 0.8), 0 0 0 8px rgba(0, 0, 0, 0.6), 0 6px 14px rgba(0, 0, 0, 0.6), inset 0 0 26px rgba(0, 0, 0, 0.8), 0 0 26px rgba(255, 150, 92, 0.35); }
+.sl .sl-tapzone .sl-pad.live { box-shadow: 0 0 0 5px #2b2017, 0 0 0 7px var(--ember), 0 0 0 8px rgba(0, 0, 0, 0.6), 0 12px 22px rgba(0, 0, 0, 0.65), inset 0 0 22px rgba(0, 0, 0, 0.75), 0 0 20px rgba(255, 150, 92, 0.3); }
+.sl .sl-tapzone .sl-pad-word { color: rgba(240, 214, 150, 0.9); text-shadow: 0 1px 0 rgba(0, 0, 0, 0.9); }
+@media (prefers-reduced-motion: reduce) { .sl .sl-panel .sl-key, .sl .sl-tapzone .sl-pad { transition: none; } }

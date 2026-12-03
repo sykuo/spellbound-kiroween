@@ -1,0 +1,131 @@
+/* ?play — the stones are the instrument; the rune is a small halo above them. */
+.pl .pl-top { position: absolute; left: 28px; right: 28px; top: 20px; display: flex; justify-content: space-between; align-items: center; z-index: 2; }
+.pl .pl-brand { font-size: 16px; letter-spacing: 0.4em; text-transform: uppercase; color: var(--gold); opacity: 0.7; }
+.pl button { background: none; border: none; color: inherit; font: inherit; padding: 0; border-radius: 0; cursor: pointer; }
+.pl button:hover:not(:disabled) { border-color: inherit; }
+.pl .pl-close { color: var(--muted); font-size: 13px; letter-spacing: 0.04em; }
+.pl .pl-close:hover { color: var(--ink); }
+
+.pl-main { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 56px 24px 26px; gap: 10px; }
+.pl-halo { flex: 1 1 auto; width: min(44vh, 420px); max-height: 44vh; min-height: 220px; }
+.pl-halo .rr-canvas { width: 100%; height: 100%; display: block; }
+
+/* the track you have built */
+.pl-track { display: flex; gap: 26px; }
+.pl .pl-slot { display: flex; align-items: baseline; gap: 8px; padding: 2px 4px; cursor: default; opacity: 0.45; transition: opacity 0.3s; }
+.pl .pl-slot.on { opacity: 1; }
+.pl .pl-slot.joining { opacity: 0.9; }
+.pl .pl-slot.joining .pl-slot-value { color: var(--gold); animation: pl-breathe 0.9s ease-in-out infinite; }
+.pl .pl-slot.change { cursor: pointer; }
+.pl .pl-slot.change:hover .pl-slot-value { text-decoration: underline; text-underline-offset: 4px; }
+.pl-slot-name { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.pl-slot-value { font-size: 19px; color: var(--ink); }
+.pl .pl-slot kbd { font-size: 10px; }
+@keyframes pl-breathe { 50% { opacity: 0.45; } }
+
+.pl-hint { font-size: 21px; font-style: italic; color: #ded5c5; min-height: 28px; text-align: center; }
+
+/* the one next thing: an offer, or Rise */
+.pl-next { min-height: 104px; display: flex; align-items: center; justify-content: center; gap: 28px; }
+.pl-offer { text-align: center; animation: pl-in 0.35s ease-out; }
+.pl-offer-title { font-size: 15px; color: var(--gold); letter-spacing: 0.08em; margin-bottom: 8px; }
+.pl-offer-row { display: flex; gap: 14px; justify-content: center; }
+.pl .pl-choice {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 12px;
+  align-items: center;
+  text-align: left;
+  min-width: 210px;
+  padding: 10px 16px 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(222, 186, 104, 0.4);
+  background: rgba(14, 12, 18, 0.75);
+  transition: border-color 0.15s, background 0.15s, transform 0.06s;
+}
+.pl .pl-choice:hover { border-color: var(--gold); background: rgba(222, 186, 104, 0.08); }
+.pl .pl-choice:active { transform: scale(0.98); }
+.pl .pl-choice kbd { grid-row: span 2; }
+.pl-choice-label { font-size: 22px; font-weight: 600; }
+.pl-choice-hint { font-size: 12px; color: var(--muted); }
+@keyframes pl-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.pl .pl-rise {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 34px;
+  border-radius: 999px;
+  border: 1px solid var(--gold);
+  background: rgba(222, 186, 104, 0.08);
+  box-shadow: 0 0 26px rgba(222, 186, 104, 0.2);
+  animation: pl-in 0.35s ease-out;
+}
+.pl .pl-rise .display { font-size: 26px; color: var(--gold); letter-spacing: 0.08em; position: relative; }
+.pl .pl-rise kbd { position: relative; }
+.pl .pl-rise:hover:not(:disabled) { background: rgba(222, 186, 104, 0.16); }
+.pl .pl-rise.rising { cursor: default; box-shadow: 0 0 40px rgba(222, 186, 104, 0.4); }
+.pl-rise-fill { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, rgba(222, 186, 104, 0.1), rgba(222, 186, 104, 0.35)); }
+
+/* the instrument */
+.pl-stage { display: flex; align-items: center; gap: 22px; }
+.pl-stones { display: flex; gap: 12px; }
+.pl-stones.melody-row { margin-left: 14px; animation: pl-in 0.4s ease-out; }
+.pl .pl-stone {
+  --glow: 0;
+  --hue: 222, 186, 104;
+  width: 112px;
+  height: 128px;
+  border-radius: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid rgba(var(--hue), calc(0.4 + 0.6 * var(--glow)));
+  background: radial-gradient(circle at 50% 38%, rgba(var(--hue), calc(0.07 + 0.4 * var(--glow))), rgba(10, 9, 13, 0.92) 72%);
+  box-shadow: 0 0 calc(34px * var(--glow)) rgba(var(--hue), calc(0.55 * var(--glow))), 0 6px 0 rgba(0, 0, 0, 0.45);
+  touch-action: none;
+  user-select: none;
+  transition: transform 0.05s, background-color 0.1s;
+}
+.pl .pl-stone.melody { --hue: 130, 225, 255; }
+.pl .pl-stone:hover { border-color: rgba(var(--hue), 0.75); }
+.pl .pl-stone.held { transform: translateY(4px) scale(0.97); box-shadow: 0 0 30px rgba(var(--hue), 0.6), 0 2px 0 rgba(0, 0, 0, 0.45); background-color: rgba(var(--hue), 0.18); }
+.pl-stone-key { font: 600 34px ui-monospace, 'Cascadia Mono', Consolas, monospace; color: var(--ink); }
+.pl-stone-name { font-size: 14px; color: #d5ccbc; }
+
+.pl .pl-fx {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed rgba(222, 186, 104, 0.45);
+  touch-action: none;
+  user-select: none;
+  animation: pl-in 0.4s ease-out;
+  transition: background 0.1s, border-color 0.1s, box-shadow 0.1s;
+}
+.pl .pl-fx .display { font-size: 19px; }
+.pl-fx-sub { font-size: 10px; color: var(--muted); letter-spacing: 0.06em; }
+.pl .pl-fx.veil.on { border: 1px solid #b8aee0; background: rgba(40, 34, 64, 0.85); box-shadow: 0 0 30px rgba(140, 120, 220, 0.35); }
+.pl .pl-fx.echo.on { border: 1px solid var(--energy); background: rgba(14, 44, 56, 0.85); box-shadow: 0 0 30px rgba(130, 225, 255, 0.35); }
+
+.pl-legend { font-size: 11px; color: var(--muted); letter-spacing: 0.06em; white-space: pre; }
+
+.pl button:focus-visible { outline: 1px solid var(--gold); outline-offset: 3px; }
+
+@media (max-width: 1100px) {
+  .pl .pl-stone { width: 86px; height: 104px; }
+  .pl-stone-key { font-size: 28px; }
+  .pl-stage { gap: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pl *, .pl { animation: none !important; transition-duration: 0.01s !important; }
+}

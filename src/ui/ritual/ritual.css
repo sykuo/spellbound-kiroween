@@ -1,0 +1,325 @@
+/* Spellbound ritual canvas: a mystical electronic performance (charcoal, antique gold, a little electric light). */
+.rt {
+  --gold: #deba68;
+  --gold-soft: rgba(222, 186, 104, 0.55);
+  --gold-faint: rgba(222, 186, 104, 0.22);
+  --energy: #82e1ff;
+  --ink: #ece6da;
+  --muted: #8f897f;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  color: var(--ink);
+  background: radial-gradient(ellipse at 50% 48%, #16141a 0%, #0b0a0d 55%, #050506 100%);
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  user-select: none;
+}
+.rt .display { font-family: 'Cormorant Garamond', Georgia, serif; }
+.rt kbd {
+  font: 600 11px ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid rgba(222, 186, 104, 0.35);
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.03);
+  font-style: normal;
+}
+
+/* ── The tome ── */
+.tome {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 1.4s ease 0.2s;
+  z-index: 3;
+}
+.tome-book {
+  position: relative;
+  width: 380px;
+  height: 500px;
+  perspective: 1600px;
+  transition: transform 1.6s cubic-bezier(0.4, 0, 0.2, 1), opacity 1.4s ease;
+}
+.tome-page,
+.tome-cover {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px 10px 10px 3px;
+}
+.tome-page {
+  background: radial-gradient(ellipse at 50% 46%, #18151d, #0d0c10 70%);
+  box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.8);
+  border: 1px solid rgba(222, 186, 104, 0.12);
+}
+.tome-page-art { width: 100%; height: 100%; opacity: 0.25; transition: opacity 1s ease, filter 1s ease; }
+.tome-cover {
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(222, 186, 104, 0.07), transparent 55%),
+    linear-gradient(160deg, #1a171e 0%, #0e0d11 70%);
+  box-shadow: 0 40px 90px rgba(0, 0, 0, 0.75), inset 0 0 0 1px rgba(222, 186, 104, 0.18), inset -14px 0 30px rgba(0, 0, 0, 0.5);
+  transform-origin: left center;
+  backface-visibility: hidden;
+  transition: transform 1.35s cubic-bezier(0.55, 0, 0.25, 1);
+}
+.tome-cover svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tome svg * { fill: none; stroke: var(--gold-soft); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+.tome svg .thin { stroke: var(--gold-faint); stroke-width: 0.8; }
+.tome svg .frame { stroke: var(--gold-soft); stroke-width: 1.2; }
+.tome svg .star { stroke: var(--gold); stroke-width: 1.4; filter: drop-shadow(0 0 4px rgba(222, 186, 104, 0.6)); }
+.tome-title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 70px;
+  text-align: center;
+  font-size: 34px;
+  font-weight: 500;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--gold);
+  text-shadow: 0 0 18px rgba(222, 186, 104, 0.35);
+}
+.tome-clasp {
+  position: absolute;
+  right: -30px;
+  top: 50%;
+  width: 64px;
+  height: 120px;
+  transform: translateY(-50%);
+  transition: transform 0.7s cubic-bezier(0.5, 0, 0.3, 1), opacity 0.6s ease 0.15s;
+}
+.tome-clasp svg { width: 100%; height: 100%; }
+.tome-clasp .strap { fill: #141217 !important; stroke: var(--gold-faint); }
+.tome-clasp .buckle { stroke: var(--gold); stroke-width: 1.6; }
+
+.tome-prompt { margin-top: 42px; text-align: center; transition: opacity 0.5s ease; }
+.tome-prompt p { margin: 14px 0 0; font-size: 13px; color: var(--muted); }
+.tome-open {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--gold-soft);
+  border-radius: 999px;
+  padding: 11px 26px;
+  font: 500 15px system-ui, sans-serif;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.tome-open:hover:not(:disabled) { border-color: var(--gold); box-shadow: 0 0 24px rgba(222, 186, 104, 0.25); }
+.tome-open:disabled { opacity: 0.75; cursor: default; }
+.tome-open kbd { margin-left: 10px; }
+
+/* the clasp loosens: a gold line runs round the buckle, the strap slides away */
+.tome-unclasping .tome-clasp .buckle { animation: tome-trace 0.7s ease-out forwards; }
+.tome-unclasping .tome-clasp,
+.tome-opening .tome-clasp,
+.tome-gone .tome-clasp { transform: translate(60px, -50%); opacity: 0; }
+@keyframes tome-trace { 0% { stroke: var(--gold); filter: none; } 60% { stroke: #fff4d6; filter: drop-shadow(0 0 6px var(--gold)); } 100% { stroke: var(--gold); } }
+.tome-unclasping .tome-prompt,
+.tome-opening .tome-prompt,
+.tome-gone .tome-prompt { opacity: 0; pointer-events: none; }
+
+/* the cover swings open; the page's seal kindles */
+.tome-opening .tome-cover,
+.tome-gone .tome-cover { transform: rotateY(-168deg); }
+.tome-opening .tome-page-art,
+.tome-gone .tome-page-art { opacity: 0.9; filter: drop-shadow(0 0 8px rgba(130, 225, 255, 0.35)); }
+/* the book dissolves into the rune */
+.tome-gone { opacity: 0; pointer-events: none; }
+.tome-gone .tome-book { transform: scale(1.7); }
+
+/* ── The ritual ── */
+.rt-rune { position: absolute; left: 0; right: 0; top: 8px; bottom: 196px; opacity: 0; transition: opacity 1.6s ease 0.3s; }
+.rt.is-open .rt-rune { opacity: 1; }
+.rr-canvas { width: 100%; height: 100%; display: block; }
+
+.rt-hud { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1s ease 1.6s; }
+.rt.is-open .rt-hud { opacity: 1; }
+.rt-hud > * { pointer-events: auto; }
+.rt-brand { position: absolute; left: 32px; top: 24px; font-size: 18px; letter-spacing: 0.4em; text-transform: uppercase; color: var(--gold); opacity: 0.8; }
+.rt-close {
+  position: absolute;
+  right: 28px;
+  top: 22px;
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font: 13px system-ui, sans-serif;
+  cursor: pointer;
+  letter-spacing: 0.04em;
+}
+.rt-close:hover { color: var(--ink); }
+.rt button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.rt button:focus-visible { outline: 1px solid var(--gold); outline-offset: 2px; }
+
+/* the key on every control: the fastest way to play */
+.rt-key {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  font: 600 14px ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  color: var(--ink);
+  border: 1px solid rgba(222, 186, 104, 0.35);
+  background: rgba(255, 255, 255, 0.03);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.6);
+  transition: transform 0.06s, background 0.15s, color 0.15s, box-shadow 0.15s, border-color 0.15s;
+}
+.rt-key.wide { width: 64px; font-size: 12px; }
+
+/* ── side columns ── */
+.rt-col { position: absolute; top: 92px; width: 250px; }
+.rt-summon { left: 32px; }
+.rt-cast { right: 32px; }
+.rt-col-title { font-size: 12px; color: var(--muted); letter-spacing: 0.04em; margin-bottom: 14px; }
+.rt-col-title .display { font-size: 22px; color: var(--gold); margin-right: 8px; letter-spacing: 0.06em; }
+
+.rt-fam { margin-bottom: 16px; padding-left: 12px; border-left: 1px solid rgba(222, 186, 104, 0.14); transition: border-color 0.25s; }
+.rt-fam.target { border-left-color: var(--gold); }
+.rt-fam-head { display: flex; align-items: baseline; gap: 8px; width: 100%; background: none; border: none; padding: 0 0 6px; cursor: pointer; text-align: left; }
+.rt-sigil { width: 18px; height: 18px; align-self: center; fill: none; stroke: var(--gold-soft); stroke-width: 1.4; }
+.rt-fam.target .rt-sigil { stroke: var(--gold); filter: drop-shadow(0 0 4px rgba(222, 186, 104, 0.6)); }
+.rt-fam-name { font-size: 21px; font-weight: 600; }
+.rt-fam-ritual { font-size: 16px; font-style: italic; color: var(--gold); }
+.rt-chips { margin-left: auto; display: flex; gap: 4px; align-self: center; }
+.rt-chip { font-size: 10px; letter-spacing: 0.06em; padding: 1px 7px; border-radius: 999px; }
+.rt-chip.veil { border: 1px solid rgba(160, 150, 190, 0.6); color: #c9c0e0; background: rgba(40, 34, 60, 0.6); }
+.rt-chip.echo { border: 1px solid rgba(130, 225, 255, 0.55); color: #bfefff; background: rgba(20, 60, 75, 0.4); }
+
+.rt-seals { display: flex; flex-direction: column; gap: 4px; }
+.rt-seal {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 4px 8px 4px 4px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.2s, border-color 0.2s;
+}
+.rt .rt-seal:hover { background: rgba(255, 255, 255, 0.03); border-color: rgba(222, 186, 104, 0.2); }
+/* override the global prototype button styles (index.html) inside the ritual */
+.rt .rt-seal.on,
+.rt .rt-seal.leaving { background: rgba(222, 186, 104, 0.07); border-color: rgba(222, 186, 104, 0.3); }
+.rt .rt-fam-head,
+.rt .rt-close { background: none; border: none; }
+.rt .rt-spell:hover:not(:disabled),
+.rt .rt-pad:hover { background-color: transparent; }
+.rt-seal-name { font-size: 15px; position: relative; }
+.rt-seal-state { margin-left: auto; font-size: 11px; color: var(--muted); position: relative; white-space: nowrap; }
+.rt-seal-fill { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, rgba(222, 186, 104, 0.05), rgba(222, 186, 104, 0.2)); border-right: 1px solid var(--gold); }
+.rt-seal.on .rt-key,
+.rt-seal.leaving .rt-key { background: linear-gradient(#e6c879, #b38d3a); color: #1b1208; border-color: #f2dc9e; box-shadow: 0 2px 0 #5a4416, 0 0 14px rgba(222, 186, 104, 0.5); }
+.rt-seal.on .rt-seal-state { color: #e9dcbd; }
+.rt-seal.joining { border-color: rgba(222, 186, 104, 0.45); border-style: dashed; }
+.rt-seal.joining .rt-key { border-color: var(--gold); color: var(--gold); }
+.rt-seal.joining .rt-seal-state { color: var(--gold); }
+.rt-seal.leaving { border: 1px dashed rgba(143, 137, 127, 0.6); }
+.rt-seal.held .rt-key { opacity: 0.45; }
+.rt-seal.held .rt-seal-state { color: var(--energy); }
+.rt-seal.landed { animation: rt-land 0.7s ease-out; }
+@keyframes rt-land { 0% { background: rgba(255, 230, 160, 0.3); box-shadow: 0 0 0 0 rgba(255, 230, 160, 0.7); } 100% { background: transparent; box-shadow: 0 0 0 12px rgba(255, 230, 160, 0); } }
+
+/* instant press feedback, before any sound can arrive */
+.rt .pressed .rt-key,
+.rt .rt-pad.pressed { transform: translateY(2px) scale(0.96); }
+.rt .pressed .rt-key { background: #fff3d2; color: #1b1208; box-shadow: 0 0 18px rgba(255, 240, 200, 0.8); }
+
+/* the suggested next step glows gently */
+.rt .suggest .rt-key,
+.rt .rt-pad.suggest { animation: rt-suggest 1.6s ease-in-out infinite; }
+@keyframes rt-suggest { 50% { box-shadow: 0 0 0 3px rgba(222, 186, 104, 0.25), 0 0 18px rgba(222, 186, 104, 0.45); border-color: var(--gold); } }
+
+/* ── cast column ── */
+.rt-aim { font-size: 12px; color: var(--muted); margin: -6px 0 12px; }
+.rt-aim strong { font-size: 18px; color: var(--gold); font-weight: 600; margin: 0 2px; }
+.rt-aim span { display: block; margin-top: 2px; }
+.rt-spell {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 8px 10px 8px 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(222, 186, 104, 0.18);
+  background: rgba(10, 9, 13, 0.55);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+.rt-spell:hover:not(:disabled) { border-color: rgba(222, 186, 104, 0.45); }
+.rt-spell-text { display: flex; flex-direction: column; line-height: 1.2; position: relative; }
+.rt-spell-name { font-size: 19px; font-weight: 600; }
+.rt-spell-sub { font-size: 11px; color: var(--muted); }
+.rt-spell.veil.on { border-color: rgba(170, 160, 210, 0.7); background: rgba(30, 26, 48, 0.75); }
+.rt-spell.veil.on .rt-key { background: #2b2540; border-color: #b8aee0; color: #ddd6f6; }
+.rt-spell.echo.on { border-color: rgba(130, 225, 255, 0.6); background: rgba(14, 40, 52, 0.6); box-shadow: 0 0 18px rgba(130, 225, 255, 0.15); }
+.rt-spell.echo.on .rt-key { background: #123844; border-color: var(--energy); color: #d8f7ff; }
+.rt-spell.drop { margin-top: 18px; padding: 12px 12px 12px 10px; border-color: rgba(222, 186, 104, 0.4); }
+.rt-spell.drop .rt-spell-name { font-size: 22px; color: var(--gold); }
+.rt-spell.drop.rising { border-color: var(--gold); box-shadow: 0 0 24px rgba(222, 186, 104, 0.25); }
+.rt-spell:disabled { cursor: default; }
+.rt-rise { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--gold); box-shadow: 0 0 10px var(--gold); }
+/* progress that fills by itself until its moment (no re-renders while it runs) */
+.fill-anim { animation-name: fill-to-full; animation-timing-function: linear; animation-fill-mode: forwards; width: var(--from); }
+@keyframes fill-to-full { from { width: var(--from); } to { width: 100%; } }
+
+/* ── guidance ── */
+.rt-guide { position: absolute; left: 0; right: 0; bottom: 162px; text-align: center; font-size: 20px; font-style: italic; color: #ddd4c4; min-height: 26px; pointer-events: none; }
+.rt-guide kbd { margin: 0 2px; font-size: 12px; }
+
+/* ── play pads: the instrument ── */
+.rt-play { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); text-align: center; }
+.rt-play-title { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+.rt-play-title .display { font-size: 20px; color: var(--gold); margin-right: 8px; letter-spacing: 0.06em; }
+.rt-pads { display: flex; gap: 28px; justify-content: center; }
+.rt-pad-label { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.rt-pad-row { display: flex; gap: 8px; }
+.rt-pad {
+  --pulse: 0;
+  --hue: 222, 186, 104;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 78px;
+  height: 74px;
+  border-radius: 14px;
+  border: 1px solid rgba(var(--hue), 0.35);
+  background: radial-gradient(circle at 50% 35%, rgba(var(--hue), calc(0.06 + 0.35 * var(--pulse))), rgba(10, 9, 13, 0.85) 70%);
+  box-shadow: 0 0 calc(30px * var(--pulse)) rgba(var(--hue), calc(0.6 * var(--pulse)));
+  cursor: pointer;
+  transition: transform 0.06s, border-color 0.15s;
+}
+.rt-pad.melody { --hue: 130, 225, 255; }
+.rt-pad:hover { border-color: rgba(var(--hue), 0.7); }
+.rt-pad-key { font: 600 22px ui-monospace, 'Cascadia Mono', Consolas, monospace; }
+.rt-pad-name { font-size: 12px; color: #cfc6b6; }
+.rt-pad.sounding { border-color: rgba(var(--hue), 0.95); }
+.rt-pad.queued { border-style: dashed; border-color: rgba(var(--hue), 0.8); }
+.rt-pad.pressed { background: rgba(var(--hue), 0.45); box-shadow: 0 0 26px rgba(var(--hue), 0.7); }
+
+/* the climax: one bright breath of light across the whole screen */
+.rt-flash { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 44%, rgba(255, 236, 190, 0.5), rgba(130, 225, 255, 0.12) 35%, transparent 70%); }
+.rt-flash.go { animation: rt-flash 1.4s ease-out; }
+@keyframes rt-flash { 0% { opacity: 1; } 100% { opacity: 0; } }
+
+.rt .error { color: #f88; white-space: pre-wrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rt *, .rt { transition-duration: 0.01s !important; transition-delay: 0s !important; animation: none !important; }
+}

@@ -1,0 +1,746 @@
+{
+  "pbtResults": {
+    "3.2 Write property test for guide and sounded pitch": {
+      "status": "passed",
+      "lastRunTimestamp": 1795890504407
+    },
+    "2.3 Write property test for slot cycling": {
+      "status": "passed",
+      "lastRunTimestamp": 1795890579174
+    },
+    "4.5 Write property test for mid-loop entry": {
+      "status": "passed",
+      "lastRunTimestamp": 1795890700142
+    }
+  },
+  "executionHistory": {
+    "1.1 Add `fast-check` as a dev dependency": [
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890263317
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890277523
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890325203
+      }
+    ],
+    "1.2 Add the two short steering additions": [
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890263373
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890278518
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890326197
+      }
+    ],
+    "1.3 Create the task log": [
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890263406
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890278946
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890327192
+      }
+    ],
+    "2.1 Author the Seed_Phrase and implement `resolveMelody` and `cycleSlot`": [
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890263441
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890336082
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890463290
+      }
+    ],
+    "2.2 Write unit tests for the Seed_Phrase shape": [
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890263473
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890474330
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890537618
+      }
+    ],
+    "2.3 Write property test for slot cycling": [
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890263502
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890547572
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890596252
+      }
+    ],
+    "2.4 Write property test for replacement": [
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890263545
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890603833
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890665635
+      }
+    ],
+    "2.5 Write property test for Original and Mine": [
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890263578
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890667992
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890714214
+      }
+    ],
+    "3.1 Implement `guideAndSound`": [
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890263608
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890335322
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890464285
+      }
+    ],
+    "3.2 Write property test for guide and sounded pitch": [
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890263640
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890475149
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890538660
+      }
+    ],
+    "4.1 Author the Guitar_Part and implement its functions": [
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890263669
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890334327
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890465288
+      }
+    ],
+    "4.2 Write unit tests for the Guitar_Part shape": [
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890263699
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890475341
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890536669
+      }
+    ],
+    "4.3 Write property test for beat notes, density and range": [
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890263726
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890547686
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890595807
+      }
+    ],
+    "4.4 Write property test for ending adaptation": [
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890263754
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890604318
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890666639
+      }
+    ],
+    "4.5 Write property test for mid-loop entry": [
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890263785
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890667635
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890715111
+      }
+    ],
+    "5. Checkpoint A: pure modules verified": [
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890263812
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890732572
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890848903
+      }
+    ],
+    "6.1 Add `Plan.guitarPart` and the `bookBar` branch": [
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890263840
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890849433
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890938590
+      }
+    ],
+    "6.2 Write property test for layer independence": [
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890263868
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890946088
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795891058975
+      }
+    ],
+    "6.3 Seed the melody and add Slot, mode and Keep behaviour in `engine.ts`": [
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890263898
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890946610
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795891059972
+      }
+    ],
+    "6.4 Add the default Groove and Groove switching": [
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890263928
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795891066939
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795891200623
+      }
+    ],
+    "6.5 Add `setGuitarPart` with Pickup and mid-loop entry": [
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890263955
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795891206769
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795891291117
+      }
+    ],
+    "6.6 Write unit tests for engine behaviour": [
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890263983
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795891298099
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795891375776
+      }
+    ],
+    "6.7 Add `combineCharge` and restrict casting to two inputs": [
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890264011
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795891298609
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795891376777
+      }
+    ],
+    "7. Checkpoint B: engine verified": [
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890264037
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795891397931
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795891438841
+      }
+    ],
+    "8.1 Restructure to one `sl-instrument` layout": [
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890264066
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795891439240
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795891564971
+      }
+    ],
+    "8.2 Create Stage controls": [
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890264094
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795891566206
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795891705962
+      }
+    ],
+    "8.3 Build Stage controls, Layer_Indicators and revisit": [
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890264122
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795891706418
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795892087709
+      }
+    ],
+    "8.4 Cast_Affordance, ↑ key and removals": [
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890264150
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795892088175
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795892192982
+      }
+    ],
+    "8.5 Replay Stage, credits line and wording": [
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890264181
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795892201047
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795892479280
+      }
+    ],
+    "8.6 Write automated string and source checks": [
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890264207
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795892486578
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795892581964
+      }
+    ],
+    "9.1 Melody, Groove and guitar Marks": [
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890264239
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795892200483
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795892406560
+      }
+    ],
+    "9.2 Cast charge appearance and release state": [
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890264266
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795892487011
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795892582055
+      }
+    ],
+    "9.3 Write unit tests for Mark logic": [
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890264295
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795892597259
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795892682119
+      }
+    ],
+    "10.1 Replace tests of replaced behaviour and log them": [
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890264354
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795892597449
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795892681128
+      }
+    ],
+    "11.1 Typecheck": [
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890264379
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795892682632
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795892707829
+      }
+    ],
+    "11.2 Tests": [
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890264411
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795892708200
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795892734430
+      }
+    ],
+    "11.3 Build and scope checks": [
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890264440
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795892733994
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795892770011
+      }
+    ],
+    "11.4 Commit the verified work locally": [
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890264469
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795892770511
+      },
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795892805114
+      }
+    ],
+    "12.1 Run the batched session from the Manual Review Checklist": [
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890264496
+      }
+    ],
+    "1. Setup and steering": [
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890327223
+      }
+    ],
+    "3. Guide module (`src/audio/slice/guide.ts`)": [
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890538691
+      }
+    ],
+    "2. Seed phrase module (`src/audio/slice/seed.ts`)": [
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890714251
+      }
+    ],
+    "4. Guitar part module (`src/audio/slice/guitarPart.ts`)": [
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795890715141
+      }
+    ],
+    "6. Engine integration (`src/audio/slice/music.ts`, `engine.ts`)": [
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795891376811
+      }
+    ],
+    "8. UI: unified Instrument (`src/ui/Slice.tsx`, `src/ui/slice/LivingPage.tsx`, `src/ui/slice.css`)": [
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795892582005
+      }
+    ],
+    "10. Migration of replaced tests (Requirement 7.3)": [
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795892681165
+      }
+    ],
+    "9. Visuals tied to real audio events": [
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795892682146
+      }
+    ],
+    "11. Checkpoint C: full verification": [
+      {
+        "executionId": "fac93ad1-3dde-413e-b902-0b16eb479545",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795892805187
+      }
+    ],
+    "11.5 Repair the unfinished UX polish pass (owner request, no new redesign)": [
+      {
+        "executionId": "7b0a575e-abb8-409f-8f75-9d90fa9cc75b",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795895637846
+      },
+      {
+        "executionId": "7b0a575e-abb8-409f-8f75-9d90fa9cc75b",
+        "chatSessionId": "sess_ea09d298-600f-4054-8c14-1111f648f576",
+        "timestamp": 1795895833314
+      }
+    ]
+  }
+}
