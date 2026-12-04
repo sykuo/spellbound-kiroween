@@ -164,9 +164,15 @@ export class SliceEngine {
   /** The step being heard now (fractional; negative before the start). */
   heardStep(): number {
     if (this.mode === 'stopped') return -1;
+    const heard = heardNow();
+    // until the transport's scheduled start is heard, the previous run's last position is still in the timeline:
+    // report "not started" instead, so nothing reads the old song's end as this one's
+    if (heard < this.startsAt) return -1;
     const tr = Tone.getTransport();
-    return tr.getTicksAtTime(Math.max(0, heardNow())) / (tr.PPQ / 4);
+    return tr.getTicksAtTime(Math.max(0, heard)) / (tr.PPQ / 4);
   }
+  /** The audio time the current run's transport starts (see start()). */
+  private startsAt = 0;
   /** The next bar the scheduler has not started yet. */
   nextBar(): number {
     return Math.floor(Math.max(this.cursor, this.heardStep()) / BAR) + 1;
@@ -188,7 +194,8 @@ export class SliceEngine {
     const from = `${Math.round(fromStep * tick)}i`;
     tr.position = from;
     tr.scheduleRepeat((time) => this.step(Math.round(tr.getTicksAtTime(time) / tick), time), '16n', 0);
-    tr.start('+0.12', from);
+    this.startsAt = Tone.now() + 0.12;
+    tr.start(this.startsAt, from);
     this.emit();
   }
 
